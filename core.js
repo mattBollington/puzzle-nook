@@ -98,6 +98,9 @@ const Snd={c:null,
   lock(){ this.tock(175,.4); this.bell(this.notes[this.step++%this.notes.length],.05,.02); },
   done(){ [0,2,4,5,7].forEach((k,i)=>this.bell(this.notes[k],.07,i*.13,'triangle')); this.bell(261.6,.05,0,'sine'); },
   award(){ this.bell(784,.05); this.bell(1046.5,.05,.12); },
+  flip(){ if(!this.ok()) return; const c=this.c,t=c.currentTime, n=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); n.buffer=this.nb; n.loop=true; f.type='bandpass'; f.Q.value=.9;
+    f.frequency.setValueAtTime(450,t); f.frequency.exponentialRampToValueAtTime(2000,t+.3); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.14,t+.12); g.gain.exponentialRampToValueAtTime(.0001,t+.36);
+    n.connect(f).connect(g).connect(this.out); n.start(t); n.stop(t+.38); },
   tap(){ this.tock(420,.1); }
 };
 const buzz=ms=>{ if(prof.settings.haptics&&navigator.vibrate) try{ navigator.vibrate(ms); }catch(_){} };
@@ -216,14 +219,18 @@ Engine.on.complete=()=>{ const P=Engine.get(), n=P.pieces.length, nn=cur.size.n,
   if(sc.set==='cornwall'){ const st=Art.inSet('cornwall'), i=st.indexOf(sc); if(st[i+1]){ next=()=>play(st[i+1].id,n,cur.rot,'journey'); nextLabel='Next stop: '+st[i+1].name; } }
   else if(sc.set==='colour'){ const st=Art.inSet('colour'), i=st.indexOf(sc), nx=[...st.slice(i+1),...st.slice(0,i)].find(t=>!doneAny(t.id)); if(nx){ next=()=>play(nx.id,n,cur.rot,'colour'); nextLabel='Next painting: '+nx.name; } }
   else { const z=SIZES.find(z=>z.n>nn&&z.lvl<=after&&sizeFits(sc,z)); if(z){ next=()=>play(cur.scene,z.n,cur.rot); nextLabel=`Try ${nf(z.n)} pieces`; } }
-  openModal(`${head('Puzzle complete',esc(sc.name)+' · '+nf(nn)+' pieces'+(P.rotate?' · turning':''))}<canvas class="done-img" id="doneImg"></canvas>
+  const finish=()=>{ openModal(`${head('Puzzle complete',esc(sc.name)+' · '+nf(nn)+' pieces'+(P.rotate?' · turning':''))}<canvas class="done-img" id="doneImg"></canvas>
     <div class="stats"><div><b>${fmt(ms)}</b><span>Time</span></div><div><b>${nf(nn)}</b><span>Pieces</span></div><div><b>+${nf(xp)}</b><span>XP earned</span></div></div>
     <div class="achs">${lines.map(([t,v])=>`<div class="ach line"><p>${t}</p><em>+${nf(v)} XP</em></div>`).join('')}</div>
     ${after>before?`<div class="ach" style="margin-top:10px;border-color:var(--blue)">${medal({sh:'hex',ic:'peak',c:'#2f6fde'})}<div><h3>Level ${after} reached</h3><p>${esc(unlockText(before,after))}</p></div></div>`:''}
     ${earned.length?`<h3 style="margin:16px 0 8px">Awards earned</h3><div class="newach">${earned.map(a=>`<div class="ach">${medal(a)}<div><h3>${esc(a.name)}</h3><p>${esc(a.d)}</p></div></div>`).join('')}</div>`:''}
     <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='colour'?'Back to Cornish Colour':'Back to Cornish things'}</button></div>`,'Puzzle complete');
   const di=$('doneImg'); di.width=P.W; di.height=P.H; di.getContext('2d').drawImage(P.img,0,0);
-  if(next) $('bNext').onclick=next; $('bHome').onclick=()=>{ closeModal(); leave(); };
+  if(next) $('bNext').onclick=next; $('bHome').onclick=()=>{ closeModal(); leave(); }; };
+  // journey stops: lift the finished board off the table and turn it over to show its postcard first
+  if(sc.set==='cornwall'){ const r=$('table').getBoundingClientRect(), c=Engine.cam(), m=P.S*.22;
+    setTimeout(()=>showPostcard(sc,{img:P.img,from:{x:r.left+c.x-m*c.z,y:r.top+c.y-m*c.z,w:(P.W+2*m)*c.z,h:(P.H+2*m)*c.z},frame:m/P.W,done:finish}),250); }
+  else finish();
 };
 function unlockText(a,b){ const u=[]; Art.inSet('classic').forEach(s=>{ if(s.lvl>a&&s.lvl<=b) u.push(s.name); }); SIZES.forEach(z=>{ if(z.lvl>a&&z.lvl<=b) u.push(nf(z.n)+'-piece puzzles'); });
   if(MODES.cornwall>a&&MODES.cornwall<=b) u.push('the Cornwall journey'); if(MODES.colour>a&&MODES.colour<=b) u.push('the Cornish Colour paintings');

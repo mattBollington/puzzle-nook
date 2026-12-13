@@ -93,10 +93,12 @@ function sizePicker(s,from){
   const sizes=()=>SIZES.map(z=>{ const k=K(s.id,z.n,rot), best=prof.done[k], sv=prof.saves[k], lock=lv<z.lvl;
     const fits=sizeFits(s,z), note=!fits?'Photo too small':lock?`Level ${z.lvl}`:sv?`In progress · ${nf(savedPlaced(sv))}`:best?`Best ${fmt(best)}`:z.n>BIG?z.name:`${z.c} × ${z.r} · ${z.name}`;
     return `<button class="size" data-n="${z.n}" ${lock||!fits?'disabled':''} aria-label="${nf(z.n)} pieces, ${note}">${best?`<span class="done">${svgCheck}</span>`:''}<b>${nf(z.n)}</b><small>pieces</small><small>${note}</small></button>`; }).join('');
-  openModal(`${head(esc(s.name),s.about?esc(s.about):'Choose how many pieces')}<canvas class="preview" id="pv"></canvas>${credit}
+  const card=s.set==='cornwall'&&doneAny(s.id)?`<button class="go alt pcopen" id="bCard">Read the postcard</button>`:'';
+  openModal(`${head(esc(s.name),s.about?esc(s.about):'Choose how many pieces')}<canvas class="preview" id="pv"></canvas>${credit}${card}
     <div class="tog rotrow"><span id="rotL"><b>Turning pieces</b><small>Harder: pieces start turned, tap one to turn it. 50% more XP.</small></span><button id="rotT" aria-labelledby="rotL" aria-pressed="${rot}"></button></div>
     <div class="sizes" id="szs">${sizes()}</div>`,s.name+' sizes');
   drawThumb($('pv'),s.id);
+  if(card) $('bCard').onclick=()=>{ Snd.tap(); Art.load(s.id).then(img=>{ closeModal(); showPostcard(s,{img,go:'Done',done:()=>sizePicker(s,from)}); }); };
   const bind=()=>$('szs').querySelectorAll('.size').forEach(b=>b.onclick=()=>{ closeModal(); play(s.id,+b.dataset.n,rot,from); });
   $('rotT').onclick=()=>{ rot=!rot; prof.settings.rot=rot; $('rotT').setAttribute('aria-pressed',String(rot)); $('szs').innerHTML=sizes(); bind(); Snd.tap(); save(); }; bind();
 }

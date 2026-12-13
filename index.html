@@ -97,6 +97,37 @@ svg{display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--paper)}
 .legend button{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:800;font-size:13px;border:2px solid transparent}
 .legend button[aria-pressed="true"]{background:#fff;border-color:var(--ink)}
+/* postcards: the finished board turns over to show facts about the place */
+.pc{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(16,9,4,0);transition:background .45s}
+.pc.on{background:rgba(16,9,4,.66)}
+.pc-card{position:relative;max-width:100%;max-height:100%;display:flex;transform-origin:50% 50%}
+.pc-front{display:block;position:relative;border-radius:6px;background:linear-gradient(#7a5236,#4a301f);box-shadow:0 26px 60px #000b;cursor:pointer}
+.pc-front canvas{display:block;border-radius:2px}
+.pc-hint{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;box-shadow:0 6px 16px #0007}
+.pc-back{width:min(780px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;color:var(--ink);border-radius:12px;padding:18px 20px 16px;box-shadow:0 26px 60px #000b;
+  background:repeating-linear-gradient(0deg,#0000 0 27px,#8a634014 27px 28px),linear-gradient(160deg,#fdf7ea,#f3e6cc)}
+.pc-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-bottom:2px dashed #8a634055;padding-bottom:10px;margin-bottom:12px}
+.pc-top h2{font:600 clamp(22px,5vw,30px)/1.1 Fredoka,sans-serif;margin:2px 0}
+.pc-kick{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+.pc-by{margin:2px 0 0;color:var(--mute);font-weight:700}
+.pc-stamp{flex:none;width:62px;height:72px;display:grid;place-items:center;align-content:center;gap:2px;background:#fffdf6;border:2px dashed var(--c);border-radius:4px;transform:rotate(4deg);box-shadow:0 2px 6px #0002;font:700 11px Fredoka,sans-serif;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.pc-body{display:grid;gap:16px;grid-template-areas:'photo' 'text' 'where'}
+.pc-photo{grid-area:photo} .pc-text{grid-area:text} .pc-where{grid-area:where}
+.pc-photo{background:#fff;padding:8px 8px 10px;box-shadow:0 4px 14px #0003;transform:rotate(-1.5deg);border-radius:2px}
+.pc-photo canvas{display:block;width:100%}
+.pc-where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.pc-where canvas{display:block;width:100%;border-radius:8px;border:2px solid #6b503855}
+.pc-where p{display:flex;align-items:center;gap:5px;margin:0;font-weight:800}
+.pc-text ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pc-text li{position:relative;padding-left:22px;font-size:16px;line-height:1.5}
+.pc-text li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pc-note{margin:14px 0 0;font-size:14px;color:var(--mute);font-style:italic}
+.pc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px -20px -16px;padding:10px 20px 16px;position:sticky;bottom:-16px;background:linear-gradient(#f3e6cc00,#f3e6cc 14px)}
+.pc-btns .go{margin-top:0}
+.go.pcopen{margin:2px 0 12px;font-size:16px}
+@media (min-width:620px){ .pc-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:'photo text' 'where text';align-items:start} .pc-where{display:block} .pc-where p{margin-top:6px} }
+@media (max-width:420px){ .pc-back{padding:14px 14px 12px} .pc-btns{margin:12px -14px -12px;padding:10px 14px 12px;bottom:-12px} .pc-text li{font-size:15px;line-height:1.45} }
+@media (orientation:landscape) and (max-height:560px){ .pc-back{padding:12px 16px} .pc-top{margin-bottom:8px;padding-bottom:6px} .pc-stamp{width:50px;height:58px} .pc-text li{font-size:15px} .pc-btns{margin:10px -16px -12px;padding:8px 16px 12px;bottom:-12px} }
 /* phone on its side: map on the left at the screen's height, era buttons beside it */
 @media (orientation:landscape) and (max-height:560px){ .jmap{display:grid;grid-template-columns:min(calc(100dvh - 30px),62%) 1fr;align-items:start} .legend{flex-direction:column;align-items:stretch;height:100%} }
 .region small{display:block;font:700 14px Nunito,sans-serif;color:#d9c3a5;margin-top:2px}
@@ -386,6 +417,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 <script src="cornwall.js"></script>
 <script src="colour.js"></script>
 <script src="map.js"></script>
+<script src="postcards.js"></script>
 <script src="engine.js"></script>
 <script src="core.js"></script>
 <script src="ui.js"></script>

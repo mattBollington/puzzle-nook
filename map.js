@@ -73,3 +73,20 @@ function drawJourneyMap(cv,st,stateOf,only=-1){
     x.globalAlpha=1; });
   return pins.map(p=>({id:p.s.id,x:p.x,y:p.y,r:R+6}));
 }
+
+// the little map on the back of a postcard: Cornwall in old-map colours, with this stop's pin
+function drawLocator(cv,s,e){
+  const W=cv.clientWidth||220, X0=-6.62,X1=-4.12,Y0=49.8,Y1=50.98, H=Math.round(W*(Y1-Y0)/((X1-X0)*MAPK)), dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const P=(lon,lat)=>[(lon-X0)/(X1-X0)*W,(Y1-lat)/(Y1-Y0)*H];
+  const ring=r=>{ x.beginPath(); for(let i=0;i<r.length;i+=2){ const [px,py]=P(r[i],r[i+1]); i?x.lineTo(px,py):x.moveTo(px,py); } x.closePath(); };
+  x.fillStyle='#cfe2e2'; x.fillRect(0,0,W,H);
+  x.strokeStyle='#9fc3c766'; x.lineWidth=1; for(let y=8;y<H;y+=9){ x.beginPath(); x.moveTo(0,y); x.lineTo(W,y); x.stroke(); }
+  x.fillStyle='#d9d0b8'; MAPDATA.devon.forEach(r=>{ ring(r); x.fill(); });
+  x.fillStyle='#efe2bf'; x.strokeStyle='#6b5038'; x.lineWidth=1.2; x.lineJoin='round'; [...MAPDATA.kernow,...MAPDATA.scilly].forEach(r=>{ ring(r); x.fill(); x.stroke(); });
+  x.font='800 '+Math.max(8,Math.round(W/22))+'px Nunito,sans-serif'; x.fillStyle='#6b503888'; x.textAlign='center'; x.fillText('KERNOW',...P(-4.95,50.43));
+  const [px,py]=P(s.at[1],s.at[0]), R=Math.max(6,W/26);
+  x.strokeStyle=e.c+'66'; x.lineWidth=R*.6; x.beginPath(); x.arc(px,py,R*2,0,Math.PI*2); x.stroke();
+  pinShape(x,e.shape,px,py,R); x.fillStyle=e.c; x.fill(); x.strokeStyle='#fff8ec'; x.lineWidth=2; x.stroke();
+}

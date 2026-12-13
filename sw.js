@@ -1,9 +1,9 @@
 // Offline support for the web version. Bump VERSION whenever you ship changes.
 // The full-size photographs are cached the first time each puzzle is played.
-const VERSION = 'puzzlebox-20261213102818';
+const VERSION = 'puzzlebox-20261213105811';
 const ASSETS = [
-  './', 'index.html', 'art.js', 'cornwall.js', 'colour.js', 'map.js', 'engine.js', 'core.js', 'ui.js',
-  'manifest.webmanifest', 'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2',
+  './', 'index.html', 'art.js', 'cornwall.js', 'colour.js', 'map.js', 'postcards.js', 'engine.js', 'core.js',
+  'ui.js', 'manifest.webmanifest', 'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2',
   'fonts/nunito-400.woff2', 'fonts/nunito-600.woff2', 'fonts/nunito-700.woff2', 'fonts/nunito-800.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'photos/cornwall/thumbs/across-bay.jpg', 'photos/cornwall/thumbs/bedruthan.jpg',
