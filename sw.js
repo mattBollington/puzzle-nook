@@ -1,6 +1,6 @@
 // Offline support for the web version. Bump VERSION whenever you ship changes.
 // The full-size photographs are cached the first time each puzzle is played.
-const VERSION = 'puzzlenook-20261213084624';
+const VERSION = 'puzzlenook-20261213092913';
 const ASSETS = [
   './', 'index.html', 'art.js', 'cornwall.js', 'engine.js', 'colour.js', 'core.js', 'ui.js',
   'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/nunito-400.woff2',
@@ -18,8 +18,9 @@ const ASSETS = [
   'photos/cornwall/thumbs/tintagel.jpg',
 ];
 
+// 'reload' skips the browser's own cache, so a new version never stores yesterday's files
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -30,17 +31,18 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Serve from cache straight away, refresh the cache in the background.
+// The game's code (page, scripts, styles) comes fresh from the network whenever there is one,
+// so updates show up on the next load; the saved copy is only used offline.
+// Pictures and fonts never change, so they come from the saved copy first.
+const CODE = /(\/|\.html|\.js|\.css|\.webmanifest)$/;
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
-  event.respondWith(
-    caches.open(VERSION).then(cache =>
-      cache.match(event.request, { ignoreSearch: true }).then(hit => {
-        const fresh = fetch(event.request)
-          .then(res => { if (res.ok) cache.put(event.request, res.clone()); return res; })
-          .catch(() => hit);
-        return hit || fresh;
-      })
-    )
-  );
+  const req = event.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const code = req.mode === 'navigate' || CODE.test(url.pathname);
+  event.respondWith(caches.open(VERSION).then(cache => {
+    const fresh = fetch(code ? new Request(url.href, { cache: 'no-cache' }) : req)
+      .then(res => { if (res.ok) cache.put(req, res.clone()); return res; });
+    if (code) return fresh.catch(() => cache.match(req, { ignoreSearch: true }).then(hit => hit || cache.match('index.html')));
+    return cache.match(req, { ignoreSearch: true }).then(hit => hit || fresh);
+  }));
 });

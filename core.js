@@ -4,8 +4,9 @@ const KEY='puzzle-nook-v1';
 const SIZES=[{n:12,c:4,r:3,lvl:1,name:'Cosy'},{n:24,c:6,r:4,lvl:1,name:'Easy'},{n:48,c:8,r:6,lvl:2,name:'Relaxed'},{n:96,c:12,r:8,lvl:4,name:'Steady'},{n:150,c:15,r:10,lvl:6,name:'Big'},{n:300,c:20,r:15,lvl:9,name:'Epic'},
   {n:500,c:25,r:20,lvl:10,name:'Grand'},{n:1000,c:37,r:27,lvl:10,name:'Thousand'},{n:2000,c:50,r:40,lvl:11,name:'Marathon'},
   {n:5000,c:82,r:61,lvl:12,name:'Mountain'},{n:8000,c:100,r:80,lvl:13,name:'Giant'},{n:10000,c:115,r:87,lvl:13,name:'Colossal'},{n:20000,c:160,r:125,lvl:14,name:'Legendary'}];
-// the photographs are 2,000 pixels across, too soft beyond 2,000 pieces; the paintings are redrawn at any size
-const PHOTO_MAX=2000, sizeFits=(s,z)=>!(s&&s.kind==='photo'&&z.n>PHOTO_MAX), BIG=300, TIP=250;
+// paintings are redrawn at any size; a photo goes as far as its sharp copy gives each piece about 23 pixels
+const PHOTO_MAX=2000, BIG=300, TIP=250;
+const sizeFits=(s,z)=>!s||s.kind!=='photo'||(s.hiW?Math.min(s.hiW/z.c,s.hiH/z.r)>=23:z.n<=PHOTO_MAX);
 const nf=n=>Number(n).toLocaleString('en-GB');
 const savedPlaced=sv=>sv.pl??sv.pieces.filter(p=>p[2]&1).length;
 const TITLES=['Beginner','Sorter','Edge finder','Puzzler','Table regular','Pattern spotter','Patient hands','Picture maker','Jigsaw sage','Grand puzzler'];
@@ -128,7 +129,7 @@ async function play(sid,n,rot,from){
   $('tray').replaceChildren(); $('pCount').textContent=''; $('pFill').style.width='0'; $('boxCount').textContent='…'; $('lid').getContext('2d').clearRect(0,0,116,88);
   $('pTitle').textContent=sc.name; hint(sc.kind==='photo'?'Unpacking the picture…':`Cutting ${n>BIG?nf(n)+' ':''}pieces…`);
   Engine.clear(); applySettings();
-  try{ await Art.load(sid); }catch(_){ hint('This picture could not be loaded. Check your connection and try again.'); return; }
+  try{ await Art.load(sid,n>BIG); }catch(_){ hint('This picture could not be loaded. Check your connection and try again.'); return; }
   await new Promise(r=>setTimeout(r,30)); if(!cur||cur.key!==key) return;
   const sv=prof.saves[key]; Engine.start(sv||{scene:sid,cols:z.c,rows:z.r,seed:(Math.random()*1e9)|0,rotate:!!rot});
   drawThumb($('lid'),sid,116,88); $('bSpill').textContent=n>BIG?`Tip out ${TIP}`:'Tip out';

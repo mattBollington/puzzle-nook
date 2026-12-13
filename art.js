@@ -224,7 +224,10 @@ function desert(x,w,h,r,u){
 }
 
 const P0='photos/';
-const ph=(id,file,name,lvl,by,lic,page,set='classic',dir='')=>({id,name,lvl,set,kind:'photo',full:P0+dir+file+'.jpg',small:P0+dir+'thumbs/'+file+'.jpg',by,lic,page});
+// sharp copies (up to 3840 pixels across) used for puzzles over 300 pieces, with their sizes
+const HI={"tulips":[3450,2578],"harbour":[3840,2570],"lake-louise":[2500,1662],"umbrellas":[3840,2880],"autumn-lane":[3840,2541],"mirror-lake":[3840,2563],"fruit-stall":[3840,2193],"reef":[2560,1920],"cornwall/boscastle":[3700,2770],"cornwall/tintagel":[3702,2780],"cornwall/pentire":[3648,2048],"cornwall/bedruthan":[3700,2780],"cornwall/st-ives":[3840,2560],"cornwall/lands-end":[3840,2560],"cornwall/porthcurno":[3648,2736],"cornwall/mousehole":[3200,2160],"cornwall/st-michaels-mount":[3840,2560],"cornwall/kynance":[3420,2276],"cornwall/lizard":[3840,2560],"cornwall/cream-tea":[3840,2880],"cornwall/mevagissey":[3840,2560],"cornwall/fowey":[3840,2560]};
+const ph=(id,file,name,lvl,by,lic,page,set='classic',dir='')=>{ const h=HI[dir+file];
+  return {id,name,lvl,set,kind:'photo',full:P0+dir+file+'.jpg',small:P0+dir+'thumbs/'+file+'.jpg',hi:h?P0+dir+'hi/'+file+'.jpg':null,hiW:h&&h[0],hiH:h&&h[1],by,lic,page}; };
 const WC='https://commons.wikimedia.org/wiki/File:';
 A.scenes = [
   {id:'meadow', name:'Lavender meadow', lvl:1, set:'classic', kind:'paint', draw:meadow},
@@ -249,9 +252,12 @@ A.byId = id => A.scenes.find(s => s.id === id);
 A.inSet = set => A.scenes.filter(s => s.set === set);
 
 // photos: the full picture loads only when a puzzle starts; the gallery uses small thumbnails
-const imgs={}, smalls={};
+const imgs={}, smalls={}; let hiId=null, hiImg=null;
 function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('Could not load '+src)); i.src=src; }); }
-A.load = id => { const s=A.byId(id); if(!s||s.kind!=='photo') return Promise.resolve(); if(imgs[id]) return Promise.resolve(imgs[id]); return loadImg(s.full).then(i=>imgs[id]=i); };
+// sharp=true loads the big copy instead; only one is kept at a time, as each takes about 40 MB once opened
+A.load = (id,sharp) => { const s=A.byId(id); if(!s||s.kind!=='photo') return Promise.resolve();
+  if(sharp&&s.hi){ if(hiId===id) return Promise.resolve(hiImg); hiId=null; hiImg=null; return loadImg(s.hi).then(i=>{ hiId=id; return hiImg=i; }); }
+  if(imgs[id]) return Promise.resolve(imgs[id]); return loadImg(s.full).then(i=>imgs[id]=i); };
 A.loadThumb = id => { const s=A.byId(id); if(!s||s.kind!=='photo') return Promise.resolve(); if(smalls[id]) return Promise.resolve(smalls[id]); return loadImg(s.small).then(i=>smalls[id]=i); };
 function cover(x,img,w,h){ const s=Math.max(w/img.width,h/img.height), dw=img.width*s, dh=img.height*s; x.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh); }
 function h2(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }
@@ -271,7 +277,7 @@ function adapt(x,w,h){ if(mode==='standard') return; let d; try{ d=x.getImageDat
 A.render = function(id, w, h){
   const cv=document.createElement('canvas'); cv.width=Math.round(w); cv.height=Math.round(h);
   const x=cv.getContext('2d'), sc=A.byId(id);
-  if(sc.kind==='photo'){ const img=imgs[id]||smalls[id]; x.fillStyle='#555'; x.fillRect(0,0,cv.width,cv.height); if(img) cover(x,img,cv.width,cv.height); adapt(x,cv.width,cv.height); return cv; }
+  if(sc.kind==='photo'){ const img=(hiId===id&&hiImg)||imgs[id]||smalls[id]; x.fillStyle='#555'; x.fillRect(0,0,cv.width,cv.height); if(img) cover(x,img,cv.width,cv.height); adapt(x,cv.width,cv.height); return cv; }
   const r=rng(id.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7));
   const u=Math.max(w,h*1.33)/1000; sc.draw(x,w,h,r,u); grain(x,w,h); return cv;
 };
