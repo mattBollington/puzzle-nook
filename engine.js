@@ -108,9 +108,10 @@ E.attach=function(canvas){ cv=canvas; ctx=cv.getContext('2d'); woodPat=ctx.creat
   new ResizeObserver(resize).observe(cv); bind(); };
 function resize(){ const r=cv.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,2); vw=r.width; vh=r.height; cv.width=Math.round(vw*dpr); cv.height=Math.round(vh*dpr); req(); }
 // the free part of the screen: below the top bar, beside or above the box (the box sits on the left in landscape)
-E.setInsets=(t,b,l=0,r=0)=>{ insets={top:t,bottom:b,left:l,right:r}; };
+// drop: when the box is hidden to a small tab, the tab's rectangle is where pieces go back in
+E.setInsets=(t,b,l=0,r=0,drop=null)=>{ insets={top:t,bottom:b,left:l,right:r,drop}; };
 function area(){ return {l:insets.left,t:insets.top,w:Math.max(120,vw-insets.left-insets.right),h:Math.max(120,vh-insets.top-insets.bottom)}; }
-function overBox(sx,sy){ return insets.left?sx<insets.left:sy>vh-insets.bottom; }
+function overBox(sx,sy){ const d=insets.drop; if(d) return sx>d.x0-12&&sx<d.x1+12&&sy>d.y0-12&&sy<d.y1+12; return insets.left?sx<insets.left:sy>vh-insets.bottom; }
 function fitZ(){ const {w:aw,h:ah}=area(); return Math.min((aw-24)/(P.W*1.06),(ah-24)/(P.H*1.06)); }
 E.fit=function(all){ if(!P) return; if(!vw) resize(); if(!vw) return; let x0=0,y0=0,x1=P.W,y1=P.H;
   if(all){ const tab=P.S*.28; P.pieces.forEach(p=>{ if(!p.inBox&&!p.locked){ x0=Math.min(x0,p.x-tab); y0=Math.min(y0,p.y-tab); x1=Math.max(x1,p.x+P.S+tab); y1=Math.max(y1,p.y+P.S+tab); } }); }
@@ -217,7 +218,7 @@ function bind(){
     else if(ptrs.size===2&&!drag){ pan=null; const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:cam.z,x:cam.x,y:cam.y}; } });
   cv.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; const [sx,sy]=pos(e); ptrs.set(e.pointerId,[sx,sy]);
     if(drag&&drag.id===e.pointerId){ const [wx,wy]=toW(sx,sy), dx=wx-drag.lx, dy=wy-drag.ly; drag.lx=wx; drag.ly=wy; shift(P.groups.get(drag.g),dx,dy);
-      const edge=40; let px=0,py=0; if(sx<edge&&!insets.left) px=6; else if(sx>vw-edge) px=-6; if(sy<insets.top) py=6; else if(insets.left&&sy>vh-edge) py=-6; if(px||py){ cam.x+=px; cam.y+=py; drag.lx-=px/cam.z; drag.ly-=py/cam.z; }
+      const edge=40; let px=0,py=0; if(sx<edge&&!insets.left) px=6; else if(sx>vw-edge) px=-6; if(sy<insets.top) py=6; else if(!insets.bottom&&sy>vh-edge) py=-6; if(px||py){ cam.x+=px; cam.y+=py; drag.lx-=px/cam.z; drag.ly-=py/cam.z; }
       emit('over',overBox(sx,sy)&&P.groups.get(drag.g).length===1); req(); }
     else if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
       const z=zLim(pinch.z*d/pinch.d), wx=(pinch.c[0]-pinch.x)/pinch.z, wy=(pinch.c[1]-pinch.y)/pinch.z; cam.z=z; cam.x=c[0]-wx*z; cam.y=c[1]-wy*z; req(); }

@@ -125,7 +125,7 @@ let filter='all', prevPlaced=null, lastT=performance.now();
 async function play(sid,n,rot,from){
   const z=SIZES.find(z=>z.n===n), key=K(sid,n,rot), sc=Art.byId(sid); if(!sc||!z) return;
   cur={key,scene:sid,size:z,rot:!!rot,from:from||(cur&&cur.from)||'home'};
-  show('play'); closeModal(); $('box').classList.remove('open'); $('boxToggle').setAttribute('aria-expanded','false');
+  show('play'); closeModal(); $('box').classList.remove('open'); $('box').classList.toggle('min',!!prof.settings.boxMin); minLabel(); $('boxToggle').setAttribute('aria-expanded','false');
   $('tray').replaceChildren(); $('pCount').textContent=''; $('pFill').style.width='0'; $('boxCount').textContent='…'; $('lid').getContext('2d').clearRect(0,0,116,88);
   $('pTitle').textContent=sc.name; hint(sc.kind==='photo'?'Unpacking the picture…':`Cutting ${n>BIG?nf(n)+' ':''}pieces…`);
   Engine.clear(); applySettings();
@@ -145,13 +145,15 @@ function hint(t,ms){ clearTimeout(hintT); $('hintB').textContent=t; $('hintB').h
 // phones on their side: the box becomes a column on the left and the tools move into the top bar
 const SIDEWAYS=matchMedia('(orientation:landscape) and (max-height:520px)');
 function measure(){ const box=$('box'), top=$('play').querySelector('.hud').offsetHeight, hb=$('hintB');
+  if(box.classList.contains('min')){ const r=box.getBoundingClientRect(), c=$('table').getBoundingClientRect();
+    Engine.setInsets(top,0,0,!SIDEWAYS.matches&&innerWidth<700?64:0,{x0:r.left-c.left,y0:r.top-c.top,x1:r.right-c.left,y1:r.bottom-c.top}); hb.style.bottom=(r.height+24)+'px'; hb.style.left=''; return; }
   if(SIDEWAYS.matches){ const l=box.offsetWidth, col=196+(parseFloat(getComputedStyle(box).paddingLeft)||0); Engine.setInsets(top,0,l,0); hb.style.bottom='14px'; hb.style.left=(col+(innerWidth-col)/2)+'px'; }
   else { const b=box.offsetHeight; Engine.setInsets(top,b,0,innerWidth<700?64:0); hb.style.bottom=(b+14)+'px'; hb.style.left=''; } }
 new ResizeObserver(()=>{ if(!$('play').hidden) measure(); }).observe($('box'));
 // turning the phone: re-measure and fit the board to the new shape once the table has resized
 matchMedia('(orientation:landscape)').addEventListener('change',()=>setTimeout(()=>{ if(!$('play').hidden&&Engine.get()){ measure(); Engine.fit(true); } },150));
 function hud(){ const P=Engine.get(); if(!P) return; const n=P.pieces.length; $('pCount').textContent=`${nf(P.placed)} of ${nf(n)} placed${P.rotate?' · turning':''}`; $('pFill').style.width=(P.placed/n*100)+'%'; $('pTime').textContent=fmt(P.elapsed);
-  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=nf(inBox); $('boxSub').textContent=$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one out, or tap to open':'The box is empty'; }
+  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=nf(inBox); $('boxSub').textContent=$('box').classList.contains('min')?'Tap to bring it back':$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one out, or tap to open':'The box is empty'; }
 function renderTray(){ const P=Engine.get(); if(!P) return; const list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)).sort((a,b)=>a.ord-b.ord);
   const shown=P.big?list.slice(0,120):list;
   if(P.big){ const keep=new Set(shown); P.pieces.forEach(p=>{ if(p.tc&&!keep.has(p)) p.tc=null; }); }
@@ -168,7 +170,12 @@ $('tray').addEventListener('pointerup',e=>{ if(tp&&tp.id===e.pointerId&&!tp.move
 $('tray').addEventListener('pointercancel',()=>{ tp=null; });
 $('tray').addEventListener('keydown',e=>{ const c=e.target.closest('canvas'); if(c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); Engine.dropFromBox(Engine.get().pieces[+c.dataset.i]); } });
 function toggleBox(){ const b=$('box'), o=!b.classList.contains('open'); b.classList.toggle('open',o); $('boxToggle').setAttribute('aria-expanded',String(o)); Snd.init(); Snd.tap(); hud(); }
-$('boxToggle').onclick=toggleBox; $('boxChev').onclick=toggleBox;
+$('boxToggle').onclick=()=>$('box').classList.contains('min')?setMin(false):toggleBox(); $('boxChev').onclick=toggleBox;
+// hide the box down to a small tab so the table gets the whole screen; remembered for the next puzzle
+function minLabel(){ const m=$('box').classList.contains('min'); $('boxMin').setAttribute('aria-label',m?'Show the box':'Hide the box'); $('boxMin').setAttribute('aria-pressed',String(m)); }
+function setMin(m){ const b=$('box'); b.classList.toggle('min',m); if(m){ b.classList.remove('open'); $('boxToggle').setAttribute('aria-expanded','false'); }
+  prof.settings.boxMin=m; minLabel(); Snd.init(); Snd.tap(); hud(); measure(); save(); }
+$('boxMin').onclick=()=>setMin(!$('box').classList.contains('min'));
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ filter=b.dataset.f; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderTray(); });
 $('bShuffle').onclick=()=>{ const P=Engine.get(); P.pieces.forEach(p=>{ if(p.inBox) p.ord=Math.random(); }); Snd.pick(); renderTray(); };
 $('bSpill').onclick=()=>{ const P=Engine.get(); if(!P) return; let list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)); if(!list.length) return;

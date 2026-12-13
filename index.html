@@ -154,6 +154,16 @@ svg{display:block}
 .box.open .tray canvas{touch-action:pan-y}
 .tray canvas:focus-visible{outline:3px solid var(--blue)}
 .box.drop{box-shadow:0 0 0 4px var(--gold),0 -8px 30px #0008}
+.minb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:#ffffff40}
+/* the box hidden to a small tab in the corner */
+.box.min{left:max(10px,env(safe-area-inset-left));right:auto;top:auto;bottom:calc(10px + var(--safe-b));width:auto;max-width:calc(100% - 20px);border-radius:18px;padding:0;max-height:none;box-shadow:0 6px 20px #0008}
+.box.min .tray,.box.min .boxbar,.box.min #bSpill,.box.min #boxChev,.box.min #boxMin{display:none}
+.box.min .boxhead{display:flex;padding:4px 10px 4px 4px}
+.box.min .boxhead>button:first-child{gap:10px}
+.box.min .lid{width:46px;height:35px}
+.box.min .boxhead b{font-size:16px}
+.box.min .boxhead small{font-size:12px}
+.box.min.drop .boxhead b::after{content:" · drop here";display:inline;font-size:inherit}
 .box.drop .boxhead b::after{content:" · drop to put it back"}
 .box:not(.open) .boxbar{display:none}
 .tray .more{flex:none;width:96px;min-height:84px;border-radius:12px;background:#0000001a;border:2px dashed #0000002e;display:grid;place-content:center;gap:2px;text-align:center;padding:6px;color:#4a3626}
@@ -167,9 +177,9 @@ svg{display:block}
  .tools button{width:42px;height:42px}
  .box{top:calc(58px + var(--safe-t));right:auto;bottom:0;width:calc(196px + env(safe-area-inset-left));max-height:none;border-radius:0 22px 0 0;box-shadow:8px 0 30px #0008;padding:0 0 0 env(safe-area-inset-left);transition:width .3s}
  .box.open{width:min(calc(100% - 70px),calc(560px + env(safe-area-inset-left)))}
- .boxhead{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:8px 8px 0}
+ .boxhead{display:grid;grid-template-columns:1fr auto auto;gap:2px 6px;padding:8px 8px 0}
  .boxhead>button:first-child{grid-column:1/-1;gap:8px;padding:2px}
- .lid{width:48px;height:36px}
+ .box:not(.min) .lid{width:48px;height:36px}
  .boxhead b{font-size:16px}
  .boxhead small{font-size:12px}
  .boxhead .tb{min-height:36px;justify-self:start}
@@ -340,6 +350,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
   <div class="boxhead">
    <button id="boxToggle" aria-expanded="false"><canvas class="lid" id="lid" width="116" height="88"></canvas><span><b><span id="boxCount">0</span> in the box</b><small id="boxSub">Tap to look through every piece</small></span></button>
    <button class="tb" id="bSpill" title="Scatter pieces from the box around the board">Tip out</button>
+   <button id="boxMin" class="minb" aria-label="Hide the box" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/><path d="M5 20h14"/></svg></button>
    <button id="boxChev" aria-label="Open or close the box"><svg class="chev" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
   </div>
   <div class="boxbar">

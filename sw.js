@@ -1,6 +1,6 @@
 // Offline support for the web version. Bump VERSION whenever you ship changes.
 // The full-size photographs are cached the first time each puzzle is played.
-const VERSION = 'puzzlenook-20261213092913';
+const VERSION = 'puzzlenook-20261213093650';
 const ASSETS = [
   './', 'index.html', 'art.js', 'cornwall.js', 'engine.js', 'colour.js', 'core.js', 'ui.js',
   'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/nunito-400.woff2',
