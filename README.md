@@ -4,7 +4,7 @@ A cosy jigsaw table in your browser. Drag pieces out of the box, pinch to zoom, 
 
 - **Turning pieces:** an optional harder mode for any puzzle. Pieces start turned; tap one to turn it.
 - **Cornwall journey:** opens at level 3. Nineteen stops around the Cornish coast, from Boscastle to Fowey, mixing photographs, old prints, a 1922 painting and scenes painted by the game.
-- **Your gallery:** opens at level 5. Add pictures from your own device, name the gallery, and each picture becomes a puzzle. These pictures are kept in your browser only and are never uploaded.
+- **Cornish Colour:** opens at level 5. Eight bold, bright, brush-dabbed paintings of Cornish harbours, boats, gardens and coast, painted by the game.
 
 Play: https://mattbollington.github.io/puzzle-nook/
 
@@ -37,6 +37,6 @@ Every photograph and print is free to use: CC0 (no rights reserved) or public do
 | Cornwall journey | [Mevagissey](https://commons.wikimedia.org/wiki/File:Mevagissey_(2021-09-06)_105.jpg) | Simon Cobb | CC0 1.0 |
 | Cornwall journey | [Fowey](https://commons.wikimedia.org/wiki/File:Fowey_(2021-09-07)_11.jpg) | Simon Cobb | CC0 1.0 |
 
-The painted scenes are drawn by the game itself.
+The painted scenes, including the Cornish Colour collection, are drawn by the game itself.
 
 Fonts: Fredoka and Nunito, SIL Open Font License 1.1 (licences in `fonts/`).

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Puzzle Nook</title>
-<meta name="description" content="A relaxing jigsaw puzzle game on a walnut table. Paintings and photographs from 12 to 300 pieces, turning pieces for a harder game, a Cornwall journey to unlock and a gallery for your own pictures.">
-<meta name="claude:search" content="A relaxing mobile jigsaw puzzle game played on a warm walnut table. Drag pieces out of the puzzle box, pinch to zoom, join pieces and snap them onto the board, from 12 up to 300 pieces, with an optional turning-pieces hard mode. Painted scenes and real photographs unlock as you level up; at level 3 a 19-stop Cornwall journey opens with photos, old prints and painted Cornish scenes, and at level 5 a personal gallery turns your own pictures into puzzles. Achievements, gentle wooden click sounds and colour-blind friendly picture modes.">
+<meta name="description" content="A relaxing jigsaw puzzle game on a walnut table. Paintings and photographs from 12 to 300 pieces, turning pieces for a harder game, a Cornwall journey and a collection of bold, bright Cornish paintings to unlock.">
+<meta name="claude:search" content="A relaxing mobile jigsaw puzzle game played on a warm walnut table. Drag pieces out of the puzzle box, pinch to zoom, join pieces and snap them onto the board, from 12 up to 300 pieces, with an optional turning-pieces hard mode. Painted scenes and real photographs unlock as you level up; at level 3 a 19-stop Cornwall journey opens with photos, old prints and painted Cornish scenes, and at level 5 Cornish Colour opens: eight bold, bright, brush-dabbed paintings of harbours, gardens and coast. Achievements, gentle wooden click sounds and colour-blind friendly picture modes.">
 <!-- Playtest: stay out of search engines, but let chat apps show the preview card. Remove noindex at launch. -->
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
@@ -117,14 +117,7 @@ svg{display:block}
 .stop em{font-style:normal;font-weight:800;font-size:13px;color:var(--blue2)}
 .stop.locked em{color:#5a4636}
 .nx{font-style:normal;display:inline-block;background:var(--gold);color:var(--ink);border-radius:8px;padding:1px 8px}
-.addbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
-.addbar .go{margin-top:0}
-.note{color:#e8d6bf;font-weight:700;font-size:14px;margin:10px 0 18px}
-.cwrap{position:relative}
-.rmv{position:absolute;top:14px;right:14px;width:40px;height:40px;min-height:40px;min-width:40px;border-radius:50%;background:#000000a6;color:#fff;display:grid;place-items:center;border:2px solid #fff8}
-.emptyg{grid-column:1/-1;background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 10px 26px #0007}
-.emptyg b{font:600 22px Fredoka,sans-serif}
-.emptyg p{margin:6px 0 0;color:var(--mute);font-weight:600}
+.note{color:#e8d6bf;font-weight:700;font-size:15px;margin:0 0 18px}
 
 /* play */
 #play{touch-action:none;background:var(--wood)}
@@ -279,13 +272,11 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
  </div>
 </div>
 
-<div id="mine" class="screen scroll" hidden>
+<div id="colour" class="screen scroll" hidden>
  <div class="wrap">
-  <header class="subtop"><button class="hbtn" id="mBack" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="mTitle">Your gallery</h1><p>Your own pictures, made into puzzles</p></div></header>
-  <div class="addbar"><button class="go" id="mAdd">Add pictures</button><button class="go alt" id="mRename">Rename gallery</button></div>
-  <input type="file" id="mFile" accept="image/*" multiple hidden>
-  <p class="note">Pictures you add stay on this device. They are never uploaded or shared.</p>
-  <div id="mGrid" class="grid"></div>
+  <header class="subtop"><button class="hbtn" id="cBack" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Cornish Colour</h1><p id="cCount"></p></div></header>
+  <p class="note">Eight bold, bright paintings of Cornish harbours, gardens and coast, painted by the game.</p>
+  <div id="cGrid" class="grid"></div>
  </div>
 </div>
 
@@ -327,8 +318,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 
 <script src="art.js"></script>
 <script src="cornwall.js"></script>
+<script src="colour.js"></script>
 <script src="engine.js"></script>
-<script src="store.js"></script>
 <script src="core.js"></script>
 <script src="ui.js"></script>
 </body>

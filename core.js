@@ -3,14 +3,14 @@ const $=id=>document.getElementById(id);
 const KEY='puzzle-nook-v1';
 const SIZES=[{n:12,c:4,r:3,lvl:1,name:'Cosy'},{n:24,c:6,r:4,lvl:1,name:'Easy'},{n:48,c:8,r:6,lvl:2,name:'Relaxed'},{n:96,c:12,r:8,lvl:4,name:'Steady'},{n:150,c:15,r:10,lvl:6,name:'Big'},{n:300,c:20,r:15,lvl:9,name:'Epic'}];
 const TITLES=['Beginner','Sorter','Edge finder','Puzzler','Table regular','Pattern spotter','Patient hands','Picture maker','Jigsaw sage','Grand puzzler'];
-const MODES={cornwall:3,gallery:5};
+const MODES={cornwall:3,colour:5};
 const ICON={piece:'M5 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 0-4 0H5v-4a2 2 0 1 1 0-4z',frame:'M4 4h16v16H4zM8.5 8.5h7v7h-7z',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 3',
   stack:'M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',
   globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',flame:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 3 3 3 0-3-1-5 0-8z',peak:'M3 19l6-10 4 6 3-4 5 8z',
   turn:'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',flag:'M6 21V4M6 4h12v9H6M12 4v9M6 8.5h12',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7',brush:'M15 4l5 5-8 8-5 1 1-5zM13 6l5 5'};
 const SHAPE={round:'<circle cx="32" cy="32" r="27"/>',hex:'<path d="M32 4l25 14v28L32 60 7 46V18z"/>',shield:'<path d="M32 4l24 8v18c0 16-11 26-24 30C19 56 8 46 8 30V12z"/>',
   star:'<path d="'+Array.from({length:16},(_,i)=>{const a=i*Math.PI/8-Math.PI/2,r=i%2?24:30;return (i?'L':'M')+(32+Math.cos(a)*r).toFixed(1)+' '+(32+Math.sin(a)*r).toFixed(1);}).join('')+'Z"/>'};
-const CLASSIC=Art.inSet('classic').length, KSTOPS=Art.inSet('cornwall').length;
+const CLASSIC=Art.inSet('classic').length, KSTOPS=Art.inSet('cornwall').length, COLOURS=Art.inSet('colour').length;
 const ACH=[
   {id:'first',name:'First fit',d:'Snap your first piece onto the board',sh:'round',ic:'piece',c:'#2f6fde'},
   {id:'done1',name:'Picture perfect',d:'Finish a puzzle',sh:'round',ic:'star',c:'#2f6fde'},
@@ -31,7 +31,8 @@ const ACH=[
   {id:'world',name:'Around the world',d:'Finish every painting and photograph on the main shelf',sh:'hex',ic:'globe',c:'#1f8a7a',goal:CLASSIC,st:'scenes'},
   {id:'kernow5',name:'Cornish explorer',d:'Finish 5 stops on the Cornwall journey',sh:'hex',ic:'flag',c:'#1f8a7a',goal:5,st:'cornwall'},
   {id:'kernow',name:'Kernow complete',d:'Finish every stop on the Cornwall journey',sh:'hex',ic:'flag',c:'#1f8a7a',goal:KSTOPS,st:'cornwall'},
-  {id:'curator',name:'Curator',d:'Finish a puzzle made from your own picture',sh:'round',ic:'brush',c:'#2f6fde'},
+  {id:'splash',name:'Splash of colour',d:'Finish a Cornish Colour painting',sh:'round',ic:'brush',c:'#2f6fde'},
+  {id:'palette',name:'Full palette',d:'Finish every Cornish Colour painting',sh:'hex',ic:'brush',c:'#1f8a7a',goal:COLOURS,st:'colour'},
   {id:'owl',name:'Night owl',d:'Finish a puzzle between midnight and 5am',sh:'round',ic:'moon',c:'#2f6fde'},
   {id:'lvl5',name:'Seasoned',d:'Reach level 5',sh:'hex',ic:'peak',c:'#1f8a7a',goal:5,st:'level'},
   {id:'lvl10',name:'Master of the nook',d:'Reach level 10',sh:'hex',ic:'peak',c:'#1f8a7a',goal:10,st:'level'}];
@@ -45,7 +46,7 @@ const K=(sid,n,rot)=>`${sid}:${n}${rot?':r':''}`;
 const unK=k=>{ const [sid,n,r]=k.split(':'); return [sid,+n,r==='r']; };
 
 // ---------- profile ----------
-const fresh=()=>({xp:0,done:{},ach:{},stats:{pieces:0,puzzles:0,scenes:{}},saves:{},last:null,galName:'Your gallery',seen:false,
+const fresh=()=>({xp:0,done:{},ach:{},stats:{pieces:0,puzzles:0,scenes:{}},saves:{},last:null,seen:false,
   settings:{vol:.7,haptics:true,cv:'standard',strong:false,assist:'normal',ghost:false,rm:false,rot:false}});
 let prof=fresh(), cur=null;  // cur = {key, scene, size, rot, from}
 function loadProf(d){ let p=d&&d.prof; if(!p){ try{ p=JSON.parse(localStorage.getItem(KEY)); }catch(_){} } const f=fresh(); if(p) prof={...f,...p,stats:{...f.stats,...p.stats},settings:{...f.settings,...p.settings}}; }
@@ -96,13 +97,13 @@ function closeModal(){ $('modal').hidden=true; $('sheet').innerHTML=''; }
 $('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.x')) closeModal(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('modal').hidden) closeModal(); else if(!$('peek').hidden) $('peek').hidden=true; } });
 const head=(t,sub)=>`<div class="shead"><div><h2>${t}</h2>${sub?`<p class="sub">${sub}</p>`:''}</div><button class="x" aria-label="Close">${svgX}</button></div>`;
-function show(id){ ['home','journey','mine','play'].forEach(s=>{ $(s).hidden=s!==id; }); }
+function show(id){ ['home','journey','colour','play'].forEach(s=>{ $(s).hidden=s!==id; }); }
 // draw a scene's 4:3 thumbnail into any canvas, waiting for photo thumbnails to arrive
 function drawThumb(c,id,w=480,h=360){ c.width=w; c.height=h; const g=c.getContext('2d'), put=t=>g.drawImage(t,0,0,w,h);
   const t=Art.thumb(id); if(t){ put(t); return; } g.fillStyle='#cbbba5'; g.fillRect(0,0,w,h); Art.loadThumb(id).then(()=>{ const t2=Art.thumb(id); if(t2) put(t2); }).catch(()=>{}); }
 
 // ---------- awards ----------
-function statOf(k){ if(k==='scenes') return Art.inSet('classic').filter(s=>doneAny(s.id)).length; if(k==='cornwall') return Art.inSet('cornwall').filter(s=>doneAny(s.id)).length;
+function statOf(k){ if(k==='scenes') return Art.inSet('classic').filter(s=>doneAny(s.id)).length; if(k==='cornwall') return Art.inSet('cornwall').filter(s=>doneAny(s.id)).length; if(k==='colour') return Art.inSet('colour').filter(s=>doneAny(s.id)).length;
   return k==='level'?level():prof.stats[k]||0; }
 function award(id,quiet){ if(prof.ach[id]) return; prof.ach[id]=Date.now(); const a=ACH.find(a=>a.id===id); if(quiet) return a; Snd.award(); buzz(20);
   toast(`${medal(a,44)}<div><b>${esc(a.name)}</b><small>Award earned · ${esc(a.d)}</small></div>`); return a; }
@@ -176,24 +177,25 @@ Engine.on.complete=()=>{ const P=Engine.get(), n=P.pieces.length, key=cur.key, s
   if(noHelp){ xp+=n; lines.push(['No peeking',n]); } if(first){ xp+=30; lines.push(['First time at this size',30]); } if(P.edgeFirst){ xp+=10; lines.push(['Edges first',10]); }
   prof.xp+=xp; prof.done[key]=prof.done[key]?Math.min(prof.done[key],ms):ms; prof.stats.puzzles++; prof.stats.scenes[cur.scene]=1; delete prof.saves[key]; if(prof.last===key) prof.last=null;
   const earned=[]; const add=id=>{ const a=award(id,true); if(a) earned.push(a); };
-  add('done1'); if(sc.kind==='photo'&&sc.set!=='user') add('snap'); if(sc.set==='user') add('curator'); if(P.edgeFirst) add('frame'); if(noHelp) add('nohelp'); if(n>=24&&ms<240000) add('quick');
+  add('done1'); if(sc.kind==='photo') add('snap'); if(sc.set==='colour') add('splash'); if(P.edgeFirst) add('frame'); if(noHelp) add('nohelp'); if(n>=24&&ms<240000) add('quick');
   if(P.rotate){ add('rot1'); if(n>=96) add('rot96'); } [48,96,150,300].forEach(k=>{ if(n>=k) add('n'+k); });
   if(new Date().getHours()<5) add('owl'); ACH.forEach(a=>{ if(a.goal&&statOf(a.st)>=a.goal) add(a.id); });
   save(true); Snd.done(); buzz(40);
   const after=level(); let next=null, nextLabel='';
   if(sc.set==='cornwall'){ const st=Art.inSet('cornwall'), i=st.indexOf(sc); if(st[i+1]){ next=()=>play(st[i+1].id,n,cur.rot,'journey'); nextLabel='Next stop: '+st[i+1].name; } }
+  else if(sc.set==='colour'){ const st=Art.inSet('colour'), i=st.indexOf(sc), nx=[...st.slice(i+1),...st.slice(0,i)].find(t=>!doneAny(t.id)); if(nx){ next=()=>play(nx.id,n,cur.rot,'colour'); nextLabel='Next painting: '+nx.name; } }
   else { const z=SIZES.find(z=>z.n>n&&z.lvl<=after); if(z){ next=()=>play(cur.scene,z.n,cur.rot); nextLabel=`Try ${z.n} pieces`; } }
   openModal(`${head('Puzzle complete',esc(sc.name)+' · '+n+' pieces'+(P.rotate?' · turning':''))}<canvas class="done-img" id="doneImg"></canvas>
     <div class="stats"><div><b>${fmt(ms)}</b><span>Time</span></div><div><b>${n}</b><span>Pieces</span></div><div><b>+${xp}</b><span>XP earned</span></div></div>
     <div class="achs">${lines.map(([t,v])=>`<div class="ach line"><p>${t}</p><em>+${v} XP</em></div>`).join('')}</div>
     ${after>before?`<div class="ach" style="margin-top:10px;border-color:var(--blue)">${medal({sh:'hex',ic:'peak',c:'#2f6fde'})}<div><h3>Level ${after} reached</h3><p>${esc(unlockText(before,after))}</p></div></div>`:''}
     ${earned.length?`<h3 style="margin:16px 0 8px">Awards earned</h3><div class="newach">${earned.map(a=>`<div class="ach">${medal(a)}<div><h3>${esc(a.name)}</h3><p>${esc(a.d)}</p></div></div>`).join('')}</div>`:''}
-    <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='mine'?'Back to your gallery':'Back to pictures'}</button></div>`,'Puzzle complete');
+    <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='colour'?'Back to Cornish Colour':'Back to pictures'}</button></div>`,'Puzzle complete');
   const di=$('doneImg'); di.width=P.W; di.height=P.H; di.getContext('2d').drawImage(P.img,0,0);
   if(next) $('bNext').onclick=next; $('bHome').onclick=()=>{ closeModal(); leave(); };
 };
 function unlockText(a,b){ const u=[]; Art.inSet('classic').forEach(s=>{ if(s.lvl>a&&s.lvl<=b) u.push(s.name); }); SIZES.forEach(z=>{ if(z.lvl>a&&z.lvl<=b) u.push(z.n+'-piece puzzles'); });
-  if(MODES.cornwall>a&&MODES.cornwall<=b) u.push('the Cornwall journey'); if(MODES.gallery>a&&MODES.gallery<=b) u.push(prof.galName||'your gallery');
+  if(MODES.cornwall>a&&MODES.cornwall<=b) u.push('the Cornwall journey'); if(MODES.colour>a&&MODES.colour<=b) u.push('the Cornish Colour paintings');
   return u.length?'Unlocked: '+u.join(', '):'Keep going for new pictures and bigger puzzles'; }
 
 setInterval(()=>{ const now=performance.now(), dt=now-lastT; lastT=now; if(!$('play').hidden&&document.visibilityState==='visible'&&$('modal').hidden&&Engine.get()){ Engine.tick(Math.min(dt,2000)); $('pTime').textContent=fmt(Engine.get().elapsed); } },1000);

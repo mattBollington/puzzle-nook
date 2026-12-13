@@ -253,8 +253,6 @@ const imgs={}, smalls={};
 function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('Could not load '+src)); i.src=src; }); }
 A.load = id => { const s=A.byId(id); if(!s||s.kind!=='photo') return Promise.resolve(); if(imgs[id]) return Promise.resolve(imgs[id]); return loadImg(s.full).then(i=>imgs[id]=i); };
 A.loadThumb = id => { const s=A.byId(id); if(!s||s.kind!=='photo') return Promise.resolve(); if(smalls[id]) return Promise.resolve(smalls[id]); return loadImg(s.small).then(i=>smalls[id]=i); };
-A.addUser = (id,name,url) => { A.removeUser(id); A.scenes.push({id,name,lvl:0,set:'user',kind:'photo',full:url,small:url}); };
-A.removeUser = id => { const i=A.scenes.findIndex(s=>s.id===id); if(i>=0) A.scenes.splice(i,1); delete imgs[id]; delete smalls[id]; for(const k in cache) if(k.startsWith(id+'|')) delete cache[k]; };
 function cover(x,img,w,h){ const s=Math.max(w/img.width,h/img.height), dw=img.width*s, dh=img.height*s; x.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh); }
 function h2(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }
 // recolour a photo for the chosen colour-vision mode, pixel by pixel

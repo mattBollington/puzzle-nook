@@ -1,7 +1,7 @@
 {
   "name": "Puzzle Nook: Cosy Jigsaws",
   "short_name": "Puzzle Nook",
-  "description": "A relaxing jigsaw table: paintings and photographs from 12 to 300 pieces, turning pieces, a Cornwall journey and your own pictures.",
+  "description": "A relaxing jigsaw table: paintings and photographs from 12 to 300 pieces, turning pieces, a Cornwall journey and bold Cornish paintings.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
