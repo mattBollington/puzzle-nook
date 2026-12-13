@@ -69,7 +69,9 @@ const level=()=>lvl(prof.xp).l;
 const doneAny=id=>Object.keys(prof.done).some(k=>k.startsWith(id+':'));
 const savedFor=id=>Object.keys(prof.saves).filter(k=>k.startsWith(id+':'));
 // a Cornwall stop opens once the stop before it has been finished at any size
-function stopOpen(id){ const st=Art.inSet('cornwall'), i=st.findIndex(s=>s.id===id); return i<=0||doneAny(st[i-1].id); }
+// a stop opens once the one before it is finished; a stop you have already finished always stays open,
+// so stops added to the journey later never lock what you have done
+function stopOpen(id){ const st=Art.inSet('cornwall'), i=st.findIndex(s=>s.id===id); return i<=0||doneAny(id)||doneAny(st[i-1].id); }
 
 // ---------- sound: everything is synthesised, no audio files ----------
 let muted=false;

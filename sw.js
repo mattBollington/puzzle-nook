@@ -1,6 +1,6 @@
 // Offline support for the web version. Bump VERSION whenever you ship changes.
 // The full-size photographs are cached the first time each puzzle is played.
-const VERSION = 'puzzlenook-20261213093650';
+const VERSION = 'puzzlenook-20261213095506';
 const ASSETS = [
   './', 'index.html', 'art.js', 'cornwall.js', 'engine.js', 'colour.js', 'core.js', 'ui.js',
   'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/nunito-400.woff2',
@@ -16,6 +16,16 @@ const ASSETS = [
   'photos/cornwall/thumbs/pentire.jpg', 'photos/cornwall/thumbs/porthcurno.jpg',
   'photos/cornwall/thumbs/st-ives.jpg', 'photos/cornwall/thumbs/st-michaels-mount.jpg',
   'photos/cornwall/thumbs/tintagel.jpg',
+  'photos/cornwall/thumbs/bude.jpg',
+  'photos/cornwall/thumbs/port-isaac.jpg',
+  'photos/cornwall/thumbs/padstow.jpg',
+  'photos/cornwall/thumbs/newquay.jpg',
+  'photos/cornwall/thumbs/gurnards-head.jpg',
+  'photos/cornwall/thumbs/tresco.jpg',
+  'photos/cornwall/thumbs/logan-rock.jpg',
+  'photos/cornwall/thumbs/newlyn.jpg',
+  'photos/cornwall/thumbs/st-mawes.jpg',
+  'photos/cornwall/thumbs/truro.jpg',
 ];
 
 // 'reload' skips the browser's own cache, so a new version never stores yesterday's files

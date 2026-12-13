@@ -4,7 +4,7 @@ A cosy jigsaw table in your browser. Drag pieces out of the box, pinch to zoom, 
 
 - **Huge puzzles:** 500 up to 20,000 pieces. Paintings are redrawn as sharp as a phone allows; photographs use sharp copies (up to 3,840 pixels across) and go as high as each one allows, from 5,000 to 20,000 pieces. The box shows 120 pieces at a time (shuffle for others) and tips out 250 at a time. Works with the phone upright or on its side.
 - **Turning pieces:** an optional harder mode for any puzzle. Pieces start turned; tap one to turn it.
-- **Cornwall journey:** opens at level 3. Nineteen stops around the Cornish coast, from Boscastle to Fowey, mixing photographs, old prints, a 1922 painting and scenes painted by the game.
+- **Cornwall journey:** opens at level 3. Twenty-nine stops around the Cornish coast, from Bude to Fowey with a boat trip to Scilly, mixing photographs, thirteen colour prints from the 1890s, a 1922 painting and scenes painted by the game.
 - **Cornish Colour:** opens at level 5. Eight bold, bright, brush-dabbed paintings of Cornish harbours, boats, gardens and coast, painted by the game.
 
 Play: https://mattbollington.github.io/puzzle-nook/
@@ -37,7 +37,17 @@ Every photograph and print is free to use: CC0 (no rights reserved) or public do
 | Cornwall journey | [Cream tea](https://commons.wikimedia.org/wiki/File:Cream_tea_(51580429207).jpg) | Alex Liivet | CC0 1.0 |
 | Cornwall journey | [Mevagissey](https://commons.wikimedia.org/wiki/File:Mevagissey_(2021-09-06)_105.jpg) | Simon Cobb | CC0 1.0 |
 | Cornwall journey | [Fowey](https://commons.wikimedia.org/wiki/File:Fowey_(2021-09-07)_11.jpg) | Simon Cobb | CC0 1.0 |
+| Cornwall journey | [Bude](https://commons.wikimedia.org/wiki/File:Bude,_entrance_to_harbor_and_breakwater,_Cornwall,_England-LCCN2002696580.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Port Isaac](https://commons.wikimedia.org/wiki/File:Port_Isaac,_looking_N.E.,_Cornwall,_England-LCCN2002696607.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Padstow quay](https://commons.wikimedia.org/wiki/File:Padstow_Quay,_Cornwall,_England-LCCN2002696600.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Towan Head, Newquay](https://commons.wikimedia.org/wiki/File:Newquay,_Towan_Head,_Cornwall,_England-LCCN2002696628.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Gurnard's Head](https://commons.wikimedia.org/wiki/File:St._Ives,_Gurnard%27s_Head,_Cornwall,_England-LCCN2002696614.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Tresco Abbey](https://commons.wikimedia.org/wiki/File:Scilly_Isles,_Tresco_Abbey,_Cornwall,_England-LCCN2002696612.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Logan Rock](https://commons.wikimedia.org/wiki/File:Penzance,_Logan_Rock,_Cornwall,_England-LCCN2002696602.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Newlyn](https://commons.wikimedia.org/wiki/File:Newlyn,_general_view,_Cornwall,_England-LCCN2002696597.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [St Mawes](https://commons.wikimedia.org/wiki/File:St._Mawes,_near_Falmouth,_Cornwall,_England-LCCN2002696626.jpg) | Photochrom Print Collection | Public domain |
+| Cornwall journey | [Truro](https://commons.wikimedia.org/wiki/File:Truro,_general_view,_Cornwall,_England-LCCN2002696621.jpg) | Photochrom Print Collection | Public domain |
 
-The painted scenes, including the Cornish Colour collection, are drawn by the game itself.
+The 1890s colour prints come from the Library of Congress via Wikimedia Commons; their paper borders and printed captions are trimmed off. The painted scenes, including the Cornish Colour collection, are drawn by the game itself.
 
 Fonts: Fredoka and Nunito, SIL Open Font License 1.1 (licences in `fonts/`).

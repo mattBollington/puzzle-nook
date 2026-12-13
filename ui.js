@@ -1,5 +1,6 @@
 // Screens: home shelf, the Cornwall journey, the Cornish Colour paintings, the size picker, awards and settings.
-const REGIONS=[[0,'North coast'],[5,'West Penwith'],[11,"Mount's Bay and the Lizard"],[14,'South coast']];
+// each heading starts at a stop, so stops added later fall under the right stretch of coast
+const REGIONS=[['k-bude','North coast'],['k-st-ives','West Penwith'],['k-tresco','Isles of Scilly'],['k-porthcurno','Back on the mainland'],['k-newlyn',"Mount's Bay and the Lizard"],['k-pasty','South coast']];
 const stopOf=id=>Art.inSet('cornwall').findIndex(s=>s.id===id);
 function screenOf(sid){ const s=Art.byId(sid); return s&&s.set==='cornwall'?'journey':s&&s.set==='colour'?'colour':'home'; }
 function openScreen(id){ if(id==='journey'&&level()<MODES.cornwall) id='home'; if(id==='colour'&&level()<MODES.colour) id='home';
@@ -26,7 +27,7 @@ function renderHome(){
   const lv=L.l, st=Art.inSet('cornwall'), kd=st.filter(s=>doneAny(s.id)).length, cs=Art.inSet('colour'), cd=cs.filter(s=>doneAny(s.id)).length, kLock=lv<MODES.cornwall, gLock=lv<MODES.colour;
   $('modes').innerHTML=`
     <button class="mode kernow${kLock?' locked':''}" id="mK" aria-label="Cornwall journey${kLock?', unlocks at level '+MODES.cornwall:''}"><canvas></canvas><span class="mtxt"><small class="flag" aria-hidden="true"></small><b>Cornwall journey</b>
-      <span>${kLock?`${svgLock}Unlocks at level ${MODES.cornwall}`:`${kd} of ${st.length} stops · ${kd===st.length?'journey complete':kd?'next: '+esc((st.find(s=>!doneAny(s.id))||st[0]).name):'start at Boscastle'}`}</span>
+      <span>${kLock?`${svgLock}Unlocks at level ${MODES.cornwall}`:`${kd} of ${st.length} stops · ${kd===st.length?'journey complete':kd?'next: '+esc((st.find(s=>!doneAny(s.id))||st[0]).name):'start at '+esc(st[0].name)}`}</span>
       <span class="mbar" aria-hidden="true"><i style="width:${kd/st.length*100}%"></i></span></span></button>
     <button class="mode own${gLock?' locked':''}" id="mG" aria-label="Cornish Colour${gLock?', unlocks at level '+MODES.colour:''}"><canvas></canvas><span class="mtxt"><b>Cornish Colour</b>
       <span>${gLock?`${svgLock}Unlocks at level ${MODES.colour}`:`${cd} of ${cs.length} bold, bright paintings finished`}</span>
@@ -47,7 +48,7 @@ function renderJourney(){
   const st=Art.inSet('cornwall'), kd=st.filter(s=>doneAny(s.id)).length; $('jCount').textContent=`${kd} of ${st.length} stops finished`; $('jFill').style.width=(kd/st.length*100)+'%';
   drawThumb($('jHero'),'k-godrevy',960,360);
   const next=st.find(s=>!doneAny(s.id)); let html='';
-  st.forEach((s,i)=>{ const reg=REGIONS.find(r=>r[0]===i); if(reg) html+=`${i?'</div>':''}<h2 class="region">${reg[1]}</h2><div class="trail">`;
+  st.forEach((s,i)=>{ const reg=REGIONS.find(r=>r[0]===s.id); if(reg) html+=`${i?'</div>':''}<h2 class="region">${reg[1]}</h2><div class="trail">`;
     const done=doneAny(s.id), open=stopOpen(s.id), isNext=s===next&&open, best=SIZES.filter(z=>prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]).map(z=>z.n), sv=savedFor(s.id).length;
     const status=done?`Finished up to ${nf(Math.max(...best))} pieces`:!open?`Finish ${st[i-1].name} to open`:sv?'In progress':'Next stop';
     html+=`<button class="stop${done?' done':''}${isNext?' next':''}${open?'':' locked'}" data-s="${s.id}" aria-label="Stop ${i+1}: ${esc(s.name)}. ${esc(status)}">
