@@ -10,8 +10,8 @@ const lockToast=(name,l)=>toast(`${medal({sh:'round',ic:'peak',c:'#6e5b4b'},44)}
 // ---------- cards ----------
 function card(s,lock,lockLine){ const best=SIZES.filter(z=>prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]).map(z=>z.n), inprog=savedFor(s.id).length;
   return `<button class="card${lock?' locked':''}" data-s="${s.id}" aria-label="${esc(s.name)}${lock?', '+esc(lockLine):''}"><canvas></canvas>${lock?`<div class="lockt"><div>${svgLock}<span>${esc(lockLine)}</span></div></div>`:''}
-    <h3>${esc(s.name)}</h3><p>${best.length?`Finished up to ${Math.max(...best)} pieces`:lock?'Locked':'Not started yet'}${inprog?` · ${inprog} in progress`:''}</p>
-    <div class="pips" aria-hidden="true">${SIZES.map(z=>`<i class="${prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]?'on':''}"></i>`).join('')}</div></button>`; }
+    <h3>${esc(s.name)}</h3><p>${best.length?`Finished up to ${nf(Math.max(...best))} pieces`:lock?'Locked':'Not started yet'}${inprog?` · ${inprog} in progress`:''}</p>
+    <div class="pips" aria-hidden="true">${SIZES.filter(z=>sizeFits(s,z)).map(z=>`<i class="${prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]?'on':''}"></i>`).join('')}</div></button>`; }
 function paintCards(root){ root.querySelectorAll('.card').forEach(c=>drawThumb(c.querySelector('canvas'),c.dataset.s)); }
 
 // ---------- home ----------
@@ -19,8 +19,8 @@ function renderHome(){
   const L=lvl(prof.xp); $('lvN').textContent=L.l; $('lvT').textContent=`Level ${L.l} · ${TITLES[Math.min(L.l-1,9)]}`;
   $('xpFill').style.width=(L.into/L.need*100)+'%'; $('xpTxt').textContent=`${L.into} / ${L.need} XP to level ${L.l+1}`;
   const last=prof.last&&prof.saves[prof.last], [lsid,ln,lr]=prof.last?unK(prof.last):[], lsc=lsid&&Art.byId(lsid);
-  if(last&&lsc){ const placed=last.pieces.filter(p=>p[2]&1).length;
-    $('cont').innerHTML=`<button class="cont" id="bCont"><canvas></canvas><span><b>Continue ${esc(lsc.name)}</b><small>${placed} of ${ln} pieces placed${lr?' · turning':''} · ${fmt(last.elapsed)}</small></span></button>`;
+  if(last&&lsc){ const placed=savedPlaced(last);
+    $('cont').innerHTML=`<button class="cont" id="bCont"><canvas></canvas><span><b>Continue ${esc(lsc.name)}</b><small>${nf(placed)} of ${nf(ln)} pieces placed${lr?' · turning':''} · ${fmt(last.elapsed)}</small></span></button>`;
     drawThumb($('cont').querySelector('canvas'),lsid); $('bCont').onclick=()=>{ Snd.init(); play(lsid,ln,lr,screenOf(lsid)); }; }
   else $('cont').innerHTML='';
   const lv=L.l, st=Art.inSet('cornwall'), kd=st.filter(s=>doneAny(s.id)).length, cs=Art.inSet('colour'), cd=cs.filter(s=>doneAny(s.id)).length, kLock=lv<MODES.cornwall, gLock=lv<MODES.colour;
@@ -49,7 +49,7 @@ function renderJourney(){
   const next=st.find(s=>!doneAny(s.id)); let html='';
   st.forEach((s,i)=>{ const reg=REGIONS.find(r=>r[0]===i); if(reg) html+=`${i?'</div>':''}<h2 class="region">${reg[1]}</h2><div class="trail">`;
     const done=doneAny(s.id), open=stopOpen(s.id), isNext=s===next&&open, best=SIZES.filter(z=>prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]).map(z=>z.n), sv=savedFor(s.id).length;
-    const status=done?`Finished up to ${Math.max(...best)} pieces`:!open?`Finish ${st[i-1].name} to open`:sv?'In progress':'Next stop';
+    const status=done?`Finished up to ${nf(Math.max(...best))} pieces`:!open?`Finish ${st[i-1].name} to open`:sv?'In progress':'Next stop';
     html+=`<button class="stop${done?' done':''}${isNext?' next':''}${open?'':' locked'}" data-s="${s.id}" aria-label="Stop ${i+1}: ${esc(s.name)}. ${esc(status)}">
       <span class="mk" aria-hidden="true">${done?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg>':open?i+1:svgLock.replace(/34/g,'20')}</span>
       <canvas></canvas><span class="st"><b>${esc(s.name)}</b><small>${esc(s.about)}</small><em>${isNext?'<i class="nx">Next stop</i>':''}${isNext?'':esc(status)}</em></span></button>`; });
@@ -72,8 +72,8 @@ function sizePicker(s,from){
   const lv=level(); let rot=!!prof.settings.rot;
   const credit=s.by?`<p class="credit">${s.lic==='Public domain'?'Public domain':'Free to use (CC0)'} · ${esc(s.by)}</p>`:'';
   const sizes=()=>SIZES.map(z=>{ const k=K(s.id,z.n,rot), best=prof.done[k], sv=prof.saves[k], lock=lv<z.lvl;
-    const note=lock?`Level ${z.lvl}`:sv?`In progress · ${sv.pieces.filter(p=>p[2]&1).length}/${z.n}`:best?`Best ${fmt(best)}`:`${z.c} × ${z.r} · ${z.name}`;
-    return `<button class="size" data-n="${z.n}" ${lock?'disabled':''} aria-label="${z.n} pieces, ${note}">${best?`<span class="done">${svgCheck}</span>`:''}<b>${z.n}</b><small>pieces</small><small>${note}</small></button>`; }).join('');
+    const fits=sizeFits(s,z), note=!fits?'Paintings only':lock?`Level ${z.lvl}`:sv?`In progress · ${nf(savedPlaced(sv))}`:best?`Best ${fmt(best)}`:z.n>BIG?z.name:`${z.c} × ${z.r} · ${z.name}`;
+    return `<button class="size" data-n="${z.n}" ${lock||!fits?'disabled':''} aria-label="${nf(z.n)} pieces, ${note}">${best?`<span class="done">${svgCheck}</span>`:''}<b>${nf(z.n)}</b><small>pieces</small><small>${note}</small></button>`; }).join('');
   openModal(`${head(esc(s.name),s.about?esc(s.about):'Choose how many pieces')}<canvas class="preview" id="pv"></canvas>${credit}
     <div class="tog rotrow"><span id="rotL"><b>Turning pieces</b><small>Harder: pieces start turned, tap one to turn it. 50% more XP.</small></span><button id="rotT" aria-labelledby="rotL" aria-pressed="${rot}"></button></div>
     <div class="sizes" id="szs">${sizes()}</div>`,s.name+' sizes');

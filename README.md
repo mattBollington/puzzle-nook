@@ -1,7 +1,8 @@
 # Puzzle Nook
 
-A cosy jigsaw table in your browser. Drag pieces out of the box, pinch to zoom, join pieces together and snap them onto the board, from 12 to 300 pieces. Painted scenes and real photographs unlock as you level up, with awards, gentle wooden click sounds and colour-blind friendly picture modes.
+A cosy jigsaw table in your browser. Drag pieces out of the box, pinch to zoom, join pieces together and snap them onto the board, from 12 pieces all the way up to 20,000. Painted scenes and real photographs unlock as you level up, with awards, gentle wooden click sounds and colour-blind friendly picture modes.
 
+- **Huge puzzles:** 500, 1,000 and 2,000 pieces for every picture, and 5,000, 8,000, 10,000 and 20,000 pieces for the paintings, which are redrawn as sharp as a phone allows. The box shows 120 pieces at a time (shuffle for others) and tips out 250 at a time. Works with the phone upright or on its side.
 - **Turning pieces:** an optional harder mode for any puzzle. Pieces start turned; tap one to turn it.
 - **Cornwall journey:** opens at level 3. Nineteen stops around the Cornish coast, from Boscastle to Fowey, mixing photographs, old prints, a 1922 painting and scenes painted by the game.
 - **Cornish Colour:** opens at level 5. Eight bold, bright, brush-dabbed paintings of Cornish harbours, boats, gardens and coast, painted by the game.

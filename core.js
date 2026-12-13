@@ -1,7 +1,13 @@
 // Core: profile and progression, sound, awards, and the play screen. ui.js builds the other screens.
 const $=id=>document.getElementById(id);
 const KEY='puzzle-nook-v1';
-const SIZES=[{n:12,c:4,r:3,lvl:1,name:'Cosy'},{n:24,c:6,r:4,lvl:1,name:'Easy'},{n:48,c:8,r:6,lvl:2,name:'Relaxed'},{n:96,c:12,r:8,lvl:4,name:'Steady'},{n:150,c:15,r:10,lvl:6,name:'Big'},{n:300,c:20,r:15,lvl:9,name:'Epic'}];
+const SIZES=[{n:12,c:4,r:3,lvl:1,name:'Cosy'},{n:24,c:6,r:4,lvl:1,name:'Easy'},{n:48,c:8,r:6,lvl:2,name:'Relaxed'},{n:96,c:12,r:8,lvl:4,name:'Steady'},{n:150,c:15,r:10,lvl:6,name:'Big'},{n:300,c:20,r:15,lvl:9,name:'Epic'},
+  {n:500,c:25,r:20,lvl:10,name:'Grand'},{n:1000,c:37,r:27,lvl:10,name:'Thousand'},{n:2000,c:50,r:40,lvl:11,name:'Marathon'},
+  {n:5000,c:82,r:61,lvl:12,name:'Mountain'},{n:8000,c:100,r:80,lvl:13,name:'Giant'},{n:10000,c:115,r:87,lvl:13,name:'Colossal'},{n:20000,c:160,r:125,lvl:14,name:'Legendary'}];
+// the photographs are 2,000 pixels across, too soft beyond 2,000 pieces; the paintings are redrawn at any size
+const PHOTO_MAX=2000, sizeFits=(s,z)=>!(s&&s.kind==='photo'&&z.n>PHOTO_MAX), BIG=300, TIP=250;
+const nf=n=>Number(n).toLocaleString('en-GB');
+const savedPlaced=sv=>sv.pl??sv.pieces.filter(p=>p[2]&1).length;
 const TITLES=['Beginner','Sorter','Edge finder','Puzzler','Table regular','Pattern spotter','Patient hands','Picture maker','Jigsaw sage','Grand puzzler'];
 const MODES={cornwall:3,colour:5};
 const ICON={piece:'M5 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 0-4 0H5v-4a2 2 0 1 1 0-4z',frame:'M4 4h16v16H4zM8.5 8.5h7v7h-7z',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 3',
@@ -25,6 +31,9 @@ const ACH=[
   {id:'n96',name:'Tabletop regular',d:'Finish a 96-piece puzzle',sh:'shield',ic:'stack',c:'#7a4ad0'},
   {id:'n150',name:'Marathon',d:'Finish a 150-piece puzzle',sh:'shield',ic:'stack',c:'#7a4ad0'},
   {id:'n300',name:'Grand puzzler',d:'Finish a 300-piece puzzle',sh:'shield',ic:'peak',c:'#7a4ad0'},
+  {id:'n1000',name:'Thousand club',d:'Finish a 1,000-piece puzzle',sh:'shield',ic:'stack',c:'#b8860b'},
+  {id:'n5000',name:'Mountain mover',d:'Finish a 5,000-piece puzzle',sh:'hex',ic:'peak',c:'#b8860b'},
+  {id:'n20000',name:'Legend of the table',d:'Finish a 20,000-piece puzzle',sh:'star',ic:'star',c:'#b8860b'},
   {id:'five',name:'Shelf of five',d:'Finish 5 puzzles',sh:'hex',ic:'stack',c:'#1f8a7a',goal:5,st:'puzzles'},
   {id:'twenty',name:'Collector',d:'Finish 20 puzzles',sh:'hex',ic:'stack',c:'#1f8a7a',goal:20,st:'puzzles'},
   {id:'k1',name:'Thousand pieces',d:'Snap 1,000 pieces onto boards',sh:'hex',ic:'piece',c:'#1f8a7a',goal:1000,st:'pieces'},
@@ -117,15 +126,16 @@ async function play(sid,n,rot,from){
   cur={key,scene:sid,size:z,rot:!!rot,from:from||(cur&&cur.from)||'home'};
   show('play'); closeModal(); $('box').classList.remove('open'); $('boxToggle').setAttribute('aria-expanded','false');
   $('tray').replaceChildren(); $('pCount').textContent=''; $('pFill').style.width='0'; $('boxCount').textContent='…'; $('lid').getContext('2d').clearRect(0,0,116,88);
-  $('pTitle').textContent=sc.name; hint(sc.kind==='photo'?'Unpacking the picture…':'Cutting the pieces…');
+  $('pTitle').textContent=sc.name; hint(sc.kind==='photo'?'Unpacking the picture…':`Cutting ${n>BIG?nf(n)+' ':''}pieces…`);
   Engine.clear(); applySettings();
   try{ await Art.load(sid); }catch(_){ hint('This picture could not be loaded. Check your connection and try again.'); return; }
   await new Promise(r=>setTimeout(r,30)); if(!cur||cur.key!==key) return;
   const sv=prof.saves[key]; Engine.start(sv||{scene:sid,cols:z.c,rows:z.r,seed:(Math.random()*1e9)|0,rotate:!!rot});
-  drawThumb($('lid'),sid,116,88);
+  drawThumb($('lid'),sid,116,88); $('bSpill').textContent=n>BIG?`Tip out ${TIP}`:'Tip out';
   $('bGhost').setAttribute('aria-pressed',String(Engine.opts.ghost)); if(Engine.opts.ghost) Engine.get().ghostUsed=true;
   prevPlaced=Engine.get().placed; measure(); Engine.fit(!!sv); renderTray(); hud(); lastT=performance.now();
   if(!prof.seen){ hint('Drag a piece out of the box, or tap one to tip it onto the table',6000); prof.seen=true; }
+  else if(n>BIG&&!sv) hint(`A big one! Tip pieces out ${TIP} at a time, and pinch to zoom in and sort them`,6000);
   else if(rot) hint('Turning pieces: tap a piece to turn it',4500); else hint('');
   save();
 }
@@ -139,10 +149,13 @@ function measure(){ const box=$('box'), top=$('play').querySelector('.hud').offs
 new ResizeObserver(()=>{ if(!$('play').hidden) measure(); }).observe($('box'));
 // turning the phone: re-measure and fit the board to the new shape once the table has resized
 matchMedia('(orientation:landscape)').addEventListener('change',()=>setTimeout(()=>{ if(!$('play').hidden&&Engine.get()){ measure(); Engine.fit(true); } },150));
-function hud(){ const P=Engine.get(); if(!P) return; const n=P.pieces.length; $('pCount').textContent=`${P.placed} of ${n} placed${P.rotate?' · turning':''}`; $('pFill').style.width=(P.placed/n*100)+'%'; $('pTime').textContent=fmt(P.elapsed);
-  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=inBox; $('boxSub').textContent=$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one out, or tap to open':'The box is empty'; }
+function hud(){ const P=Engine.get(); if(!P) return; const n=P.pieces.length; $('pCount').textContent=`${nf(P.placed)} of ${nf(n)} placed${P.rotate?' · turning':''}`; $('pFill').style.width=(P.placed/n*100)+'%'; $('pTime').textContent=fmt(P.elapsed);
+  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=nf(inBox); $('boxSub').textContent=$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one out, or tap to open':'The box is empty'; }
 function renderTray(){ const P=Engine.get(); if(!P) return; const list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)).sort((a,b)=>a.ord-b.ord);
-  const tr=$('tray'); tr.replaceChildren(...list.map(p=>{ const c=Engine.thumb(p,168); c.dataset.i=p.i; c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label',(p.edge?'Edge':'Middle')+' piece'); c.style.visibility=''; c.style.transform=p.rot?`rotate(${p.rot*90}deg)`:''; return c; }));
+  const shown=P.big?list.slice(0,120):list;
+  if(P.big){ const keep=new Set(shown); P.pieces.forEach(p=>{ if(p.tc&&!keep.has(p)) p.tc=null; }); }
+  const tr=$('tray'); tr.replaceChildren(...shown.map(p=>{ const c=Engine.thumb(p,168); c.dataset.i=p.i; c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label',(p.edge?'Edge':'Middle')+' piece'); c.style.visibility=''; c.style.transform=p.rot?`rotate(${p.rot*90}deg)`:''; return c; }));
+  if(list.length>shown.length){ const b=document.createElement('button'); b.className='more'; b.innerHTML=`<b>${nf(list.length-shown.length)} more</b><small>Shuffle to see others</small>`; b.onclick=()=>$('bShuffle').click(); tr.append(b); }
   if(!list.length) tr.innerHTML=`<div class="empty">${P.pieces.some(p=>p.inBox)?'No pieces of this kind left in the box':'Every piece is out of the box'}</div>`; hud(); }
 let tp=null;
 $('tray').addEventListener('pointerdown',e=>{ const c=e.target.closest('canvas'); if(!c) return; Snd.init(); try{ $('tray').setPointerCapture(e.pointerId); }catch(_){} tp={id:e.pointerId,x:e.clientX,y:e.clientY,i:+c.dataset.i,el:c,moved:false}; });
@@ -157,7 +170,8 @@ function toggleBox(){ const b=$('box'), o=!b.classList.contains('open'); b.class
 $('boxToggle').onclick=toggleBox; $('boxChev').onclick=toggleBox;
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ filter=b.dataset.f; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderTray(); });
 $('bShuffle').onclick=()=>{ const P=Engine.get(); P.pieces.forEach(p=>{ if(p.inBox) p.ord=Math.random(); }); Snd.pick(); renderTray(); };
-$('bSpill').onclick=()=>{ const P=Engine.get(); if(!P) return; const list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)); if(!list.length) return; $('box').classList.remove('open'); Engine.spill(list);
+$('bSpill').onclick=()=>{ const P=Engine.get(); if(!P) return; let list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)); if(!list.length) return;
+  if(P.big) list=list.sort((a,b)=>a.ord-b.ord).slice(0,TIP); $('box').classList.remove('open'); Engine.spill(list);
   [0,.06,.12,.2,.3].forEach(d=>Snd.tock(260+Math.random()*120,.15,d)); };
 $('zIn').onclick=()=>Engine.zoomBy(1.35); $('zOut').onclick=()=>Engine.zoomBy(1/1.35); $('zFit').onclick=()=>Engine.fit(false);
 $('bGhost').onclick=()=>{ const o=Engine.opts; o.ghost=!o.ghost; if(o.ghost&&Engine.get()) Engine.get().ghostUsed=true; $('bGhost').setAttribute('aria-pressed',String(o.ghost)); Engine.req(); save(); };
@@ -178,30 +192,30 @@ Engine.on.change=()=>{ const P=Engine.get(); if(!P) return; const add=P.placed-(
   if(add>0){ prof.stats.pieces+=add; const now=Date.now(); for(let i=0;i<add;i++) lockTimes.push(now); lockTimes=lockTimes.filter(t=>now-t<20000);
     award('first'); if(lockTimes.length>=5) award('roll'); checkGoals(); }
   renderTray(); save(); };
-Engine.on.complete=()=>{ const P=Engine.get(), n=P.pieces.length, key=cur.key, sc=Art.byId(cur.scene), first=!prof.done[key], noHelp=!P.ghostUsed&&!P.peeked, ms=P.elapsed, before=level();
-  let xp=n*3; const lines=[[`${n} pieces`,n*3]];
+Engine.on.complete=()=>{ const P=Engine.get(), n=P.pieces.length, nn=cur.size.n, key=cur.key, sc=Art.byId(cur.scene), first=!prof.done[key], noHelp=!P.ghostUsed&&!P.peeked, ms=P.elapsed, before=level();
+  let xp=n*3; const lines=[[`${nf(nn)} pieces`,n*3]];
   if(P.rotate){ const b=Math.round(n*1.5); xp+=b; lines.push(['Turning pieces',b]); }
   if(noHelp){ xp+=n; lines.push(['No peeking',n]); } if(first){ xp+=30; lines.push(['First time at this size',30]); } if(P.edgeFirst){ xp+=10; lines.push(['Edges first',10]); }
   prof.xp+=xp; prof.done[key]=prof.done[key]?Math.min(prof.done[key],ms):ms; prof.stats.puzzles++; prof.stats.scenes[cur.scene]=1; delete prof.saves[key]; if(prof.last===key) prof.last=null;
   const earned=[]; const add=id=>{ const a=award(id,true); if(a) earned.push(a); };
   add('done1'); if(sc.kind==='photo') add('snap'); if(sc.set==='colour') add('splash'); if(P.edgeFirst) add('frame'); if(noHelp) add('nohelp'); if(n>=24&&ms<240000) add('quick');
-  if(P.rotate){ add('rot1'); if(n>=96) add('rot96'); } [48,96,150,300].forEach(k=>{ if(n>=k) add('n'+k); });
+  if(P.rotate){ add('rot1'); if(nn>=96) add('rot96'); } [48,96,150,300,1000,5000,20000].forEach(k=>{ if(nn>=k) add('n'+k); });
   if(new Date().getHours()<5) add('owl'); ACH.forEach(a=>{ if(a.goal&&statOf(a.st)>=a.goal) add(a.id); });
   save(true); Snd.done(); buzz(40);
   const after=level(); let next=null, nextLabel='';
   if(sc.set==='cornwall'){ const st=Art.inSet('cornwall'), i=st.indexOf(sc); if(st[i+1]){ next=()=>play(st[i+1].id,n,cur.rot,'journey'); nextLabel='Next stop: '+st[i+1].name; } }
   else if(sc.set==='colour'){ const st=Art.inSet('colour'), i=st.indexOf(sc), nx=[...st.slice(i+1),...st.slice(0,i)].find(t=>!doneAny(t.id)); if(nx){ next=()=>play(nx.id,n,cur.rot,'colour'); nextLabel='Next painting: '+nx.name; } }
-  else { const z=SIZES.find(z=>z.n>n&&z.lvl<=after); if(z){ next=()=>play(cur.scene,z.n,cur.rot); nextLabel=`Try ${z.n} pieces`; } }
-  openModal(`${head('Puzzle complete',esc(sc.name)+' · '+n+' pieces'+(P.rotate?' · turning':''))}<canvas class="done-img" id="doneImg"></canvas>
-    <div class="stats"><div><b>${fmt(ms)}</b><span>Time</span></div><div><b>${n}</b><span>Pieces</span></div><div><b>+${xp}</b><span>XP earned</span></div></div>
-    <div class="achs">${lines.map(([t,v])=>`<div class="ach line"><p>${t}</p><em>+${v} XP</em></div>`).join('')}</div>
+  else { const z=SIZES.find(z=>z.n>nn&&z.lvl<=after&&sizeFits(sc,z)); if(z){ next=()=>play(cur.scene,z.n,cur.rot); nextLabel=`Try ${nf(z.n)} pieces`; } }
+  openModal(`${head('Puzzle complete',esc(sc.name)+' · '+nf(nn)+' pieces'+(P.rotate?' · turning':''))}<canvas class="done-img" id="doneImg"></canvas>
+    <div class="stats"><div><b>${fmt(ms)}</b><span>Time</span></div><div><b>${nf(nn)}</b><span>Pieces</span></div><div><b>+${nf(xp)}</b><span>XP earned</span></div></div>
+    <div class="achs">${lines.map(([t,v])=>`<div class="ach line"><p>${t}</p><em>+${nf(v)} XP</em></div>`).join('')}</div>
     ${after>before?`<div class="ach" style="margin-top:10px;border-color:var(--blue)">${medal({sh:'hex',ic:'peak',c:'#2f6fde'})}<div><h3>Level ${after} reached</h3><p>${esc(unlockText(before,after))}</p></div></div>`:''}
     ${earned.length?`<h3 style="margin:16px 0 8px">Awards earned</h3><div class="newach">${earned.map(a=>`<div class="ach">${medal(a)}<div><h3>${esc(a.name)}</h3><p>${esc(a.d)}</p></div></div>`).join('')}</div>`:''}
     <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='colour'?'Back to Cornish Colour':'Back to pictures'}</button></div>`,'Puzzle complete');
   const di=$('doneImg'); di.width=P.W; di.height=P.H; di.getContext('2d').drawImage(P.img,0,0);
   if(next) $('bNext').onclick=next; $('bHome').onclick=()=>{ closeModal(); leave(); };
 };
-function unlockText(a,b){ const u=[]; Art.inSet('classic').forEach(s=>{ if(s.lvl>a&&s.lvl<=b) u.push(s.name); }); SIZES.forEach(z=>{ if(z.lvl>a&&z.lvl<=b) u.push(z.n+'-piece puzzles'); });
+function unlockText(a,b){ const u=[]; Art.inSet('classic').forEach(s=>{ if(s.lvl>a&&s.lvl<=b) u.push(s.name); }); SIZES.forEach(z=>{ if(z.lvl>a&&z.lvl<=b) u.push(nf(z.n)+'-piece puzzles'); });
   if(MODES.cornwall>a&&MODES.cornwall<=b) u.push('the Cornwall journey'); if(MODES.colour>a&&MODES.colour<=b) u.push('the Cornish Colour paintings');
   return u.length?'Unlocked: '+u.join(', '):'Keep going for new pictures and bigger puzzles'; }
 
