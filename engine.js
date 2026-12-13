@@ -6,7 +6,7 @@ const TAB=[[.30,0],[.44,-.02],[.41,.07],[.38,.14],[.30,.24],[.50,.25],[.70,.24],
 const Q=Math.PI/2;
 let P=null, cv, ctx, dpr=1, vw=0, vh=0, woodPat=null;
 let cam={x:0,y:0,z:1};    // screen = world*z + (x,y)
-let insets={top:70,bottom:150};
+let insets={top:70,bottom:150,left:0,right:0};
 const ptrs=new Map(); let drag=null, pan=null, pinch=null, fx=[], anim=null, dirty=true, raf=0;
 const hctx=document.createElement('canvas').getContext('2d');
 E.on={}; E.opts={assist:.3, strong:false, ghost:false, rm:false};
@@ -67,14 +67,17 @@ E.cam=()=>cam;
 E.attach=function(canvas){ cv=canvas; ctx=cv.getContext('2d'); woodPat=ctx.createPattern(Art.wood(),'repeat');
   new ResizeObserver(resize).observe(cv); bind(); };
 function resize(){ const r=cv.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,2); vw=r.width; vh=r.height; cv.width=Math.round(vw*dpr); cv.height=Math.round(vh*dpr); req(); }
-E.setInsets=(t,b)=>{ insets={top:t,bottom:b}; };
-function fitZ(){ const ah=Math.max(120,vh-insets.top-insets.bottom), aw=vw-(vw<700?64:0); return Math.min((aw-24)/(P.W*1.06),(ah-24)/(P.H*1.06)); }
+// the free part of the screen: below the top bar, beside or above the box (the box sits on the left in landscape)
+E.setInsets=(t,b,l=0,r=0)=>{ insets={top:t,bottom:b,left:l,right:r}; };
+function area(){ return {l:insets.left,t:insets.top,w:Math.max(120,vw-insets.left-insets.right),h:Math.max(120,vh-insets.top-insets.bottom)}; }
+function overBox(sx,sy){ return insets.left?sx<insets.left:sy>vh-insets.bottom; }
+function fitZ(){ const {w:aw,h:ah}=area(); return Math.min((aw-24)/(P.W*1.06),(ah-24)/(P.H*1.06)); }
 E.fit=function(all){ if(!P) return; if(!vw) resize(); if(!vw) return; let x0=0,y0=0,x1=P.W,y1=P.H;
-  if(all) P.pieces.forEach(p=>{ if(!p.inBox&&!p.locked){ x0=Math.min(x0,p.x); y0=Math.min(y0,p.y); x1=Math.max(x1,p.x+P.S); y1=Math.max(y1,p.y+P.S); } });
-  const ah=Math.max(120,vh-insets.top-insets.bottom), bw=x1-x0, bh=y1-y0, aw=vw-(vw<700?64:0); const z=Math.min((aw-24)/(bw*1.06),(ah-24)/(bh*1.06));
-  cam.z=z; cam.x=aw/2-(x0+bw/2)*z; cam.y=insets.top+ah/2-(y0+bh/2)*z; req(); };
+  if(all){ const tab=P.S*.28; P.pieces.forEach(p=>{ if(!p.inBox&&!p.locked){ x0=Math.min(x0,p.x-tab); y0=Math.min(y0,p.y-tab); x1=Math.max(x1,p.x+P.S+tab); y1=Math.max(y1,p.y+P.S+tab); } }); }
+  const {l,t,w:aw,h:ah}=area(), bw=x1-x0, bh=y1-y0; const z=Math.min((aw-24)/(bw*1.06),(ah-24)/(bh*1.06));
+  cam.z=z; cam.x=l+aw/2-(x0+bw/2)*z; cam.y=t+ah/2-(y0+bh/2)*z; req(); };
 const zLim=z=>Math.max(fitZ()*.35,Math.min(z,Math.max(320/P.S,fitZ()*2)));
-E.zoomBy=function(f,sx=vw/2,sy=insets.top+(vh-insets.top-insets.bottom)/2){ if(!P) return; const z=zLim(cam.z*f), wx=(sx-cam.x)/cam.z, wy=(sy-cam.y)/cam.z; cam.z=z; cam.x=sx-wx*z; cam.y=sy-wy*z; req(); };
+E.zoomBy=function(f,sx,sy){ if(!P) return; const a=area(); if(sx==null){ sx=a.l+a.w/2; sy=a.t+a.h/2; } const z=zLim(cam.z*f), wx=(sx-cam.x)/cam.z, wy=(sy-cam.y)/cam.z; cam.z=z; cam.x=sx-wx*z; cam.y=sy-wy*z; req(); };
 const toW=(sx,sy)=>[(sx-cam.x)/cam.z,(sy-cam.y)/cam.z];
 
 // ---------- drawing ----------
@@ -153,7 +156,7 @@ E.dragFromBox=function(p,e){ if(!P) return; const [sx,sy]=pos(e), [wx,wy]=toW(sx
   p.inBox=false; p.x=wx-P.S/2; p.y=wy-P.S/2-P.S*.25; P.order.push(p);
   ptrs.set(e.pointerId,[sx,sy]); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   startDrag(p,e.pointerId,sx,sy); drag.fromBox=true; emit('change'); };
-E.dropFromBox=function(p){ if(!P) return; const ah=vh-insets.top-insets.bottom; const [wx,wy]=toW(vw/2+(Math.random()-.5)*Math.min(vw*.5,200),insets.top+ah*(.35+Math.random()*.3));
+E.dropFromBox=function(p){ if(!P) return; const a=area(); const [wx,wy]=toW(a.l+a.w/2+(Math.random()-.5)*Math.min(a.w*.5,200),a.t+a.h*(.35+Math.random()*.3));
   p.inBox=false; p.x=wx-P.S/2; p.y=wy-P.S/2; P.order.push(p); fx.push({kind:'glow',pcs:[p],t0:performance.now(),dur:700}); emit('place'); emit('change'); req(); };
 function bind(){
   cv.addEventListener('pointerdown',e=>{ if(!P||P.done) return; const [sx,sy]=pos(e);
@@ -164,15 +167,15 @@ function bind(){
     else if(ptrs.size===2&&!drag){ pan=null; const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:cam.z,x:cam.x,y:cam.y}; } });
   cv.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; const [sx,sy]=pos(e); ptrs.set(e.pointerId,[sx,sy]);
     if(drag&&drag.id===e.pointerId){ const [wx,wy]=toW(sx,sy), dx=wx-drag.lx, dy=wy-drag.ly; drag.lx=wx; drag.ly=wy; shift(P.groups.get(drag.g),dx,dy);
-      const edge=40; let px=0,py=0; if(sx<edge) px=6; else if(sx>vw-edge) px=-6; if(sy<insets.top) py=6; if(px||py){ cam.x+=px; cam.y+=py; drag.lx-=px/cam.z; drag.ly-=py/cam.z; }
-      emit('over',sy>vh-insets.bottom&&P.groups.get(drag.g).length===1); req(); }
+      const edge=40; let px=0,py=0; if(sx<edge&&!insets.left) px=6; else if(sx>vw-edge) px=-6; if(sy<insets.top) py=6; else if(insets.left&&sy>vh-edge) py=-6; if(px||py){ cam.x+=px; cam.y+=py; drag.lx-=px/cam.z; drag.ly-=py/cam.z; }
+      emit('over',overBox(sx,sy)&&P.groups.get(drag.g).length===1); req(); }
     else if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
       const z=zLim(pinch.z*d/pinch.d), wx=(pinch.c[0]-pinch.x)/pinch.z, wy=(pinch.c[1]-pinch.y)/pinch.z; cam.z=z; cam.x=c[0]-wx*z; cam.y=c[1]-wy*z; req(); }
     else if(pan&&pan.id===e.pointerId){ cam.x=pan.x+sx-pan.sx; cam.y=pan.y+sy-pan.sy; req(); } });
   const up=e=>{ if(!ptrs.has(e.pointerId)) return; const [sx,sy]=ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
     if(drag&&drag.id===e.pointerId){ const d=drag, g=d.g, pcs=P.groups.get(g); drag=null; emit('over',false);
       const tap=!d.fromBox&&Math.hypot(sx-d.sx0,sy-d.sy0)<8&&performance.now()-d.t0<450;
-      if(pcs.length===1&&sy>vh-insets.bottom&&e.type!=='pointercancel'){ const p=pcs[0]; p.inBox=true; p.ord=Math.random(); P.order=P.order.filter(q=>q!==p); emit('boxed'); emit('change'); }
+      if(pcs.length===1&&overBox(sx,sy)&&e.type!=='pointercancel'){ const p=pcs[0]; p.inBox=true; p.ord=Math.random(); P.order=P.order.filter(q=>q!==p); emit('boxed'); emit('change'); }
       else if(tap&&P.rotate&&e.type!=='pointercancel') turn(d.p);
       else { const res=settle(g); emit(res==='lock'?'lock':res==='join'?'join':'place',res); checkDone(); emit('change'); }
       req(); }

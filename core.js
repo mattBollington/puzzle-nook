@@ -125,23 +125,30 @@ async function play(sid,n,rot,from){
   drawThumb($('lid'),sid,116,88);
   $('bGhost').setAttribute('aria-pressed',String(Engine.opts.ghost)); if(Engine.opts.ghost) Engine.get().ghostUsed=true;
   prevPlaced=Engine.get().placed; measure(); Engine.fit(!!sv); renderTray(); hud(); lastT=performance.now();
-  if(!prof.seen){ hint('Drag a piece up out of the box, or tap one to tip it onto the table',6000); prof.seen=true; }
+  if(!prof.seen){ hint('Drag a piece out of the box, or tap one to tip it onto the table',6000); prof.seen=true; }
   else if(rot) hint('Turning pieces: tap a piece to turn it',4500); else hint('');
   save();
 }
 let hintT=0;
 function hint(t,ms){ clearTimeout(hintT); $('hintB').textContent=t; $('hintB').hidden=!t; if(t&&ms) hintT=setTimeout(()=>{ $('hintB').hidden=true; },ms); }
-function measure(){ const b=$('box').offsetHeight; Engine.setInsets($('play').querySelector('.hud').offsetHeight,b); $('hintB').style.bottom=(b+14)+'px'; }
+// phones on their side: the box becomes a column on the left and the tools move into the top bar
+const SIDEWAYS=matchMedia('(orientation:landscape) and (max-height:520px)');
+function measure(){ const box=$('box'), top=$('play').querySelector('.hud').offsetHeight, hb=$('hintB');
+  if(SIDEWAYS.matches){ const l=box.offsetWidth, col=196+(parseFloat(getComputedStyle(box).paddingLeft)||0); Engine.setInsets(top,0,l,0); hb.style.bottom='14px'; hb.style.left=(col+(innerWidth-col)/2)+'px'; }
+  else { const b=box.offsetHeight; Engine.setInsets(top,b,0,innerWidth<700?64:0); hb.style.bottom=(b+14)+'px'; hb.style.left=''; } }
 new ResizeObserver(()=>{ if(!$('play').hidden) measure(); }).observe($('box'));
+// turning the phone: re-measure and fit the board to the new shape once the table has resized
+matchMedia('(orientation:landscape)').addEventListener('change',()=>setTimeout(()=>{ if(!$('play').hidden&&Engine.get()){ measure(); Engine.fit(true); } },150));
 function hud(){ const P=Engine.get(); if(!P) return; const n=P.pieces.length; $('pCount').textContent=`${P.placed} of ${n} placed${P.rotate?' · turning':''}`; $('pFill').style.width=(P.placed/n*100)+'%'; $('pTime').textContent=fmt(P.elapsed);
-  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=inBox; $('boxSub').textContent=$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one up, or tap to open':'The box is empty'; }
+  const inBox=P.pieces.filter(p=>p.inBox).length; $('boxCount').textContent=inBox; $('boxSub').textContent=$('box').classList.contains('open')?'Tap a piece to tip it onto the table':inBox?'Drag one out, or tap to open':'The box is empty'; }
 function renderTray(){ const P=Engine.get(); if(!P) return; const list=P.pieces.filter(p=>p.inBox&&(filter==='all'||(filter==='edge')===p.edge)).sort((a,b)=>a.ord-b.ord);
   const tr=$('tray'); tr.replaceChildren(...list.map(p=>{ const c=Engine.thumb(p,168); c.dataset.i=p.i; c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label',(p.edge?'Edge':'Middle')+' piece'); c.style.visibility=''; c.style.transform=p.rot?`rotate(${p.rot*90}deg)`:''; return c; }));
   if(!list.length) tr.innerHTML=`<div class="empty">${P.pieces.some(p=>p.inBox)?'No pieces of this kind left in the box':'Every piece is out of the box'}</div>`; hud(); }
 let tp=null;
 $('tray').addEventListener('pointerdown',e=>{ const c=e.target.closest('canvas'); if(!c) return; Snd.init(); try{ $('tray').setPointerCapture(e.pointerId); }catch(_){} tp={id:e.pointerId,x:e.clientX,y:e.clientY,i:+c.dataset.i,el:c,moved:false}; });
 $('tray').addEventListener('pointermove',e=>{ if(!tp||tp.id!==e.pointerId) return; const dx=e.clientX-tp.x, dy=e.clientY-tp.y;
-  if(!$('box').classList.contains('open')&&dy<-12&&Math.abs(dy)>Math.abs(dx)*1.1){ tp.el.style.visibility='hidden'; Engine.dragFromBox(Engine.get().pieces[tp.i],e); hint(''); tp=null; }
+  const out=SIDEWAYS.matches?dx>12&&Math.abs(dx)>Math.abs(dy)*1.1:dy<-12&&Math.abs(dy)>Math.abs(dx)*1.1;
+  if(!$('box').classList.contains('open')&&out){ tp.el.style.visibility='hidden'; Engine.dragFromBox(Engine.get().pieces[tp.i],e); hint(''); tp=null; }
   else if(Math.hypot(dx,dy)>10) tp.moved=true; });
 $('tray').addEventListener('pointerup',e=>{ if(tp&&tp.id===e.pointerId&&!tp.moved){ Engine.dropFromBox(Engine.get().pieces[tp.i]); hint(''); } tp=null; });
 $('tray').addEventListener('pointercancel',()=>{ tp=null; });

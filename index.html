@@ -157,6 +157,43 @@ svg{display:block}
 .box.drop .boxhead b::after{content:" · drop to put it back"}
 .box:not(.open) .boxbar{display:none}
 .tray .empty{margin:auto;font-weight:800;color:#4a3626;text-align:center;padding:10px}
+/* phones on their side: box down the left, tools along the top */
+@media (orientation:landscape) and (max-height:520px){
+ .hud{padding-right:calc(290px + max(10px,env(safe-area-inset-right)));padding-top:calc(6px + var(--safe-t));padding-bottom:6px}
+ .tools{top:calc(6px + var(--safe-t));grid-auto-flow:column;gap:6px}
+ .tools button{width:42px;height:42px}
+ .box{top:calc(58px + var(--safe-t));right:auto;bottom:0;width:calc(196px + env(safe-area-inset-left));max-height:none;border-radius:0 22px 0 0;box-shadow:8px 0 30px #0008;padding:0 0 0 env(safe-area-inset-left);transition:width .3s}
+ .box.open{width:min(calc(100% - 70px),calc(560px + env(safe-area-inset-left)))}
+ .boxhead{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:8px 8px 0}
+ .boxhead>button:first-child{grid-column:1/-1;gap:8px;padding:2px}
+ .lid{width:48px;height:36px}
+ .boxhead b{font-size:16px}
+ .boxhead small{font-size:12px}
+ .boxhead .tb{min-height:36px;justify-self:start}
+ .chev{transform:rotate(90deg)}
+ .box.open .chev{transform:rotate(-90deg)}
+ .boxbar{padding:6px 8px}
+ .tray,.box.open .tray{flex:1;min-height:0;height:auto;flex-wrap:wrap;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;align-content:flex-start;justify-content:center;padding:6px 6px 12px}
+ .tray canvas{width:84px;height:84px;touch-action:pan-y}
+ .box.drop .boxhead b::after{content:"Drop to put it back";display:block;font-size:13px}
+ .hint-bubble{width:max-content;max-width:min(56vw,420px)}
+ .peek canvas{max-height:80vh}
+ /* sheets with a big picture: picture on the left, everything else on the right */
+ .modal{padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+ .sheet{width:min(100%,780px);padding:16px 20px;border-radius:24px}
+ .sheet h2{font-size:26px}
+ .sheet:has(>.preview),.sheet:has(>.done-img){display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:18px;align-items:start}
+ .sheet:has(>.preview)>*,.sheet:has(>.done-img)>*{grid-column:2}
+ .sheet>.preview,.sheet>.done-img{grid-column:1;grid-row:1/span 30;position:sticky;top:0;margin:0}
+ .sheet .sizes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+ .sheet .size{padding:8px 10px}
+ .sheet .size b{font-size:22px}
+ .rotrow{padding:8px 12px;margin-bottom:10px}
+ .rotrow span small{font-size:13px}
+ .sheet:has(>.done-img)>.shead{order:-3}
+ .sheet:has(>.done-img)>.stats{order:-2;margin:4px 0 10px}
+ .sheet:has(>.done-img)>.row2{order:-1;margin-bottom:14px}
+}
 .peek{position:absolute;inset:0;background:#120b08e6;display:grid;place-items:center;align-content:center;gap:12px;padding:20px}
 .peek canvas{max-width:min(92vw,900px);max-height:70vh;border:8px solid var(--paper);border-radius:10px;box-shadow:0 20px 60px #000}
 .peek p{margin:0;font-weight:700;color:#e6d4bd}
@@ -295,7 +332,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
   <button id="bPeek" aria-label="Look at the box lid picture"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="bMute" aria-pressed="false" aria-label="Mute sounds"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="muteWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
  </div>
- <div id="hintB" class="hint-bubble" hidden>Drag a piece up from the box onto the table</div>
+ <div id="hintB" class="hint-bubble" hidden></div>
  <div id="box" class="box">
   <div class="boxhead">
    <button id="boxToggle" aria-expanded="false"><canvas class="lid" id="lid" width="116" height="88"></canvas><span><b><span id="boxCount">0</span> in the box</b><small id="boxSub">Tap to look through every piece</small></span></button>
