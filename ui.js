@@ -1,11 +1,9 @@
-// Screens: home shelf, the Cornwall journey, the Cornish Colour paintings, the size picker, awards and settings.
-// each heading starts at a stop, so stops added later fall under the right stretch of coast
-const REGIONS=[['k-bude','North coast'],['k-st-ives','West Penwith'],['k-tresco','Isles of Scilly'],['k-porthcurno','Back on the mainland'],['k-newlyn',"Mount's Bay and the Lizard"],['k-pasty','South coast']];
+// Screens: home, Cornish things, the Cornwall journey (with its map), the Cornish Colour paintings, the size picker, awards and settings.
 const stopOf=id=>Art.inSet('cornwall').findIndex(s=>s.id===id);
-function screenOf(sid){ const s=Art.byId(sid); return s&&s.set==='cornwall'?'journey':s&&s.set==='colour'?'colour':'home'; }
+function screenOf(sid){ const s=Art.byId(sid); return s&&s.set==='cornwall'?'journey':s&&s.set==='colour'?'colour':'things'; }
 function openScreen(id){ if(id==='journey'&&level()<MODES.cornwall) id='home'; if(id==='colour'&&level()<MODES.colour) id='home';
-  show(id); ({home:renderHome,journey:renderJourney,colour:renderColour})[id](); $(id).scrollTop=0; }
-function refresh(){ if(!$('home').hidden) renderHome(); if(!$('journey').hidden) renderJourney(); if(!$('colour').hidden) renderColour(); }
+  show(id); ({home:renderHome,things:renderThings,journey:renderJourney,colour:renderColour})[id](); $(id).scrollTop=0; }
+function refresh(){ if(!$('home').hidden) renderHome(); if(!$('things').hidden) renderThings(); if(!$('journey').hidden) renderJourney(); if(!$('colour').hidden) renderColour(); }
 const lockToast=(name,l)=>toast(`${medal({sh:'round',ic:'peak',c:'#6e5b4b'},44)}<div><b>${esc(name)} is locked</b><small>Reach level ${l} by finishing puzzles</small></div>`);
 
 // ---------- cards ----------
@@ -25,30 +23,42 @@ function renderHome(){
     drawThumb($('cont').querySelector('canvas'),lsid); $('bCont').onclick=()=>{ Snd.init(); play(lsid,ln,lr,screenOf(lsid)); }; }
   else $('cont').innerHTML='';
   const lv=L.l, st=Art.inSet('cornwall'), kd=st.filter(s=>doneAny(s.id)).length, cs=Art.inSet('colour'), cd=cs.filter(s=>doneAny(s.id)).length, kLock=lv<MODES.cornwall, gLock=lv<MODES.colour;
+  const th=Art.inSet('classic'), td=th.filter(s=>doneAny(s.id)).length, tOpen=th.filter(s=>s.lvl<=lv).length;
   $('modes').innerHTML=`
+    <button class="mode things" id="mT" aria-label="Cornish things"><canvas></canvas><span class="mtxt"><b>Cornish things</b>
+      <span>${td} of ${th.length} finished${tOpen<th.length?` · more open as you level up`:''}</span>
+      <span class="mbar" aria-hidden="true"><i style="width:${td/th.length*100}%"></i></span></span></button>
     <button class="mode kernow${kLock?' locked':''}" id="mK" aria-label="Cornwall journey${kLock?', unlocks at level '+MODES.cornwall:''}"><canvas></canvas><span class="mtxt"><small class="flag" aria-hidden="true"></small><b>Cornwall journey</b>
       <span>${kLock?`${svgLock}Unlocks at level ${MODES.cornwall}`:`${kd} of ${st.length} stops · ${kd===st.length?'journey complete':kd?'next: '+esc((st.find(s=>!doneAny(s.id))||st[0]).name):'start at '+esc(st[0].name)}`}</span>
       <span class="mbar" aria-hidden="true"><i style="width:${kd/st.length*100}%"></i></span></span></button>
     <button class="mode own${gLock?' locked':''}" id="mG" aria-label="Cornish Colour${gLock?', unlocks at level '+MODES.colour:''}"><canvas></canvas><span class="mtxt"><b>Cornish Colour</b>
       <span>${gLock?`${svgLock}Unlocks at level ${MODES.colour}`:`${cd} of ${cs.length} bold, bright paintings finished`}</span>
       <span class="mbar" aria-hidden="true"><i style="width:${cd/cs.length*100}%"></i></span></span></button>`;
-  drawThumb($('mK').querySelector('canvas'),'k-mount',640,300); drawThumb($('mG').querySelector('canvas'),'c-harbour',640,300);
+  drawThumb($('mT').querySelector('canvas'),'k-pasty',640,300); drawThumb($('mK').querySelector('canvas'),'k-boscastle',640,300); drawThumb($('mG').querySelector('canvas'),'c-harbour',640,300);
+  $('mT').onclick=()=>{ Snd.init(); Snd.tap(); openScreen('things'); };
   $('mK').onclick=()=>{ Snd.init(); Snd.tap(); kLock?lockToast('The Cornwall journey',MODES.cornwall):openScreen('journey'); };
   $('mG').onclick=()=>{ Snd.init(); Snd.tap(); gLock?lockToast('Cornish Colour',MODES.colour):openScreen('colour'); };
-  const shelf=Art.inSet('classic'); $('galNote').textContent=`${shelf.filter(s=>doneAny(s.id)).length} of ${shelf.length} finished`;
-  $('gPaint').innerHTML=shelf.filter(s=>s.kind==='paint').map(s=>card(s,lv<s.lvl,'Unlocks at level '+s.lvl)).join('');
-  $('gPhoto').innerHTML=shelf.filter(s=>s.kind==='photo').map(s=>card(s,lv<s.lvl,'Unlocks at level '+s.lvl)).join('');
   paintCards($('home'));
 }
+
+// ---------- Cornish things ----------
+function renderThings(){ const lv=level(), shelf=Art.inSet('classic'); $('tCount').textContent=`${shelf.filter(s=>doneAny(s.id)).length} of ${shelf.length} finished`;
+  $('gPaint').innerHTML=shelf.filter(s=>s.kind==='paint').map(s=>card(s,lv<s.lvl,'Unlocks at level '+s.lvl)).join('');
+  $('gPhoto').innerHTML=shelf.filter(s=>s.kind==='photo').map(s=>card(s,lv<s.lvl,'Unlocks at level '+s.lvl)).join('');
+  paintCards($('things')); }
+$('tBack').onclick=()=>{ Snd.tap(); openScreen('home'); };
 ['gPaint','gPhoto'].forEach(id=>$(id).addEventListener('click',e=>{ const c=e.target.closest('.card'); if(!c) return; Snd.init(); Snd.tap(); const s=Art.byId(c.dataset.s);
-  if(level()<s.lvl){ lockToast(s.name,s.lvl); return; } sizePicker(s,'home'); }));
+  if(level()<s.lvl){ lockToast(s.name,s.lvl); return; } sizePicker(s,'things'); }));
 
 // ---------- Cornwall journey ----------
 function renderJourney(){
   const st=Art.inSet('cornwall'), kd=st.filter(s=>doneAny(s.id)).length; $('jCount').textContent=`${kd} of ${st.length} stops finished`; $('jFill').style.width=(kd/st.length*100)+'%';
-  drawThumb($('jHero'),'k-godrevy',960,360);
-  const next=st.find(s=>!doneAny(s.id)); let html='';
-  st.forEach((s,i)=>{ const reg=REGIONS.find(r=>r[0]===s.id); if(reg) html+=`${i?'</div>':''}<h2 class="region">${reg[1]}</h2><div class="trail">`;
+  const next=st.find(s=>!doneAny(s.id)&&stopOpen(s.id)); let html='';
+  const eras=eraOfStops(st), auto=next?eras[st.indexOf(next)]:-1, shown=mapEra===null?auto:mapEra;
+  drawMapNow=()=>{ mapPins=drawJourneyMap($('jMap'),st,s=>({done:doneAny(s.id),open:stopOpen(s.id),next:s===next}),shown); }; drawMapNow();
+  const icon=e=>`<svg width="18" height="18" viewBox="-10 -10 20 20" aria-hidden="true">${{circle:'<circle r="7"/>',square:'<rect x="-6.5" y="-6.5" width="13" height="13" rx="2.5"/>',diamond:'<path d="M0-8.5L8.5 0 0 8.5-8.5 0z"/>',hex:'<path d="M6.5 3.8L0 7.6-6.5 3.8v-7.6L0-7.6l6.5 3.8z"/>'}[e.shape].replace('/>',` fill="${e.c}" stroke="#fff8ec" stroke-width="1.6"/>`)}</svg>`;
+  $('jLegend').innerHTML=`<button data-e="-1" aria-pressed="${shown<0}">All stops</button>`+ERAS.map((e,k)=>`<button data-e="${k}" aria-pressed="${shown===k}">${icon(e)}${esc(e.name)}</button>`).join('');
+  st.forEach((s,i)=>{ const era=ERAS.find(r=>r.from===s.id); if(era) html+=`${i?'</div>':''}<h2 class="region">${esc(era.name)}<small>${esc(era.when)}</small></h2><div class="trail">`;
     const done=doneAny(s.id), open=stopOpen(s.id), isNext=s===next&&open, best=SIZES.filter(z=>prof.done[K(s.id,z.n)]||prof.done[K(s.id,z.n,1)]).map(z=>z.n), sv=savedFor(s.id).length;
     const status=done?`Finished up to ${nf(Math.max(...best))} pieces`:!open?`Finish ${st[i-1].name} to open`:sv?'In progress':'Next stop';
     html+=`<button class="stop${done?' done':''}${isNext?' next':''}${open?'':' locked'}" data-s="${s.id}" aria-label="Stop ${i+1}: ${esc(s.name)}. ${esc(status)}">
@@ -57,9 +67,17 @@ function renderJourney(){
   $('trailWrap').innerHTML=html+'</div>';
   $('trailWrap').querySelectorAll('.stop').forEach(b=>{ const c=b.querySelector('canvas'); drawThumb(c,b.dataset.s,240,180); });
 }
-$('trailWrap').addEventListener('click',e=>{ const b=e.target.closest('.stop'); if(!b) return; Snd.init(); Snd.tap(); const s=Art.byId(b.dataset.s), i=stopOf(s.id);
-  if(!stopOpen(s.id)){ toast(`${medal({sh:'round',ic:'flag',c:'#6e5b4b'},44)}<div><b>${esc(s.name)} is further along the coast</b><small>Finish ${esc(Art.inSet('cornwall')[i-1].name)} first, at any size</small></div>`); return; }
-  sizePicker(s,'journey'); });
+function tapStop(id){ Snd.init(); Snd.tap(); const s=Art.byId(id), i=stopOf(id);
+  if(!stopOpen(id)){ toast(`${medal({sh:'round',ic:'flag',c:'#6e5b4b'},44)}<div><b>${esc(s.name)} is further along the journey</b><small>Finish ${esc(Art.inSet('cornwall')[i-1].name)} first, at any size</small></div>`); return; }
+  sizePicker(s,'journey'); }
+$('trailWrap').addEventListener('click',e=>{ const b=e.target.closest('.stop'); if(b) tapStop(b.dataset.s); });
+// tapping a pin on the map opens that stop, the same as its card
+let mapPins=[], drawMapNow=()=>{}, mapEra=null; // mapEra: the era picked in the legend, or null to follow the next stop
+$('jLegend').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; Snd.tap(); mapEra=+b.dataset.e; renderJourney(); });
+$('jMap').addEventListener('click',e=>{ const r=$('jMap').getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  let best=null, bd=1e9; mapPins.forEach(p=>{ const d=Math.hypot(p.x-mx,p.y-my); if(d<p.r&&d<bd){ best=p; bd=d; } }); if(best) tapStop(best.id); });
+addEventListener('resize',()=>{ if(!$('journey').hidden) drawMapNow(); });
+if(document.fonts) document.fonts.ready.then(()=>{ if(!$('journey').hidden) drawMapNow(); });
 $('jBack').onclick=()=>{ Snd.tap(); openScreen('home'); };
 
 // ---------- Cornish Colour ----------
@@ -125,7 +143,7 @@ async function start(data){
   Engine.attach($('table')); renderHome();
   ['pointerup','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.init(),{passive:true}));
   // the old own-pictures gallery has gone: clear anything it stored
-  try{ indexedDB.deleteDatabase('puzzle-nook'); }catch(_){} Object.keys(prof.saves).forEach(k=>{ if(k.startsWith('u-')) delete prof.saves[k]; }); if(prof.last&&prof.last.startsWith('u-')) prof.last=null;
+  try{ indexedDB.deleteDatabase('puzzle-nook'); }catch(_){} Object.keys(prof.saves).forEach(k=>{ if(!Art.byId(unK(k)[0])) delete prof.saves[k]; }); if(prof.last&&!Art.byId(unK(prof.last)[0])) prof.last=null;
   const k=data&&data.play; if(k&&prof.saves[k]){ const [sid,n,r]=unK(k); if(Art.byId(sid)){ play(sid,n,r,screenOf(sid)); return; } }
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude) navigator.serviceWorker.register('sw.js').catch(()=>{});

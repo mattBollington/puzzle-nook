@@ -1,5 +1,5 @@
-// Cornwall journey: 19 stops around the coast, mixing photographs, old prints and paintings,
-// and five Cornish scenes painted here in code.
+// Cornish things (the first collection) and the Cornwall journey: 30 stops through time, from the
+// Newlyn painters and 1890s colour prints to photographs of the coast today. Five Cornish scenes are painted here in code.
 (function(){
 const A=window.Art, C=A.C, {lin,rad,circ,sky,sun,band,cloud,bird}=A.h;
 const ell=(x,cx,cy,rx,ry,f,rot=0)=>{ x.beginPath(); x.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2); x.fillStyle=f; x.fill(); };
@@ -105,37 +105,62 @@ function piran(x,w,h,r,u){
   for(let i=0;i<6;i++) bird(x,w*(.1+r()*.8),h*(.3+r()*.1),u*(7+r()*6),'#ffffff');
 }
 
-const ph=(id,file,name,by,lic,page,about)=>Object.assign(A.ph(id,file,name,0,by,lic,A.WC+page,'cornwall','cornwall/'),{about});
-const pt=(id,name,draw,about)=>({id,name,lvl:0,set:'cornwall',kind:'paint',draw,about});
+const ph=(id,file,name,by,lic,page,about,at)=>Object.assign(A.ph(id,file,name,0,by,lic,A.WC+page,'cornwall','cornwall/'),{about,at});
+const pt=(id,name,lvl,draw,about)=>({id,name,lvl,set:'classic',kind:'paint',draw,about});
+const th=(id,file,name,lvl,by,lic,page,about,dir='things/')=>Object.assign(A.ph(id,file,name,lvl,by,lic,A.WC+page,'classic',dir),{about});
+const PC='Photochrom Print Collection', PD='Public domain';
+
+// ---- Cornish things: the first collection, opening a little more at each level ----
+// (the painted ones keep their old ids, so anything already finished stays finished)
 A.scenes.push(
-  ph('k-bude','bude',"Bude",'Photochrom Print Collection','Public domain',"Bude,_entrance_to_harbor_and_breakwater,_Cornwall,_England-LCCN2002696580.jpg","The harbour mouth and breakwater, where the journey begins, from an 1890s print"),
-  ph('k-boscastle','boscastle','Boscastle harbour','Photochrom Print Collection','Public domain','Boscastle,_harbor_looking_west,_Cornwall,_England-LCCN2002711860.jpg','A narrow harbour on the north coast, from an 1890s colour print'),
-  ph('k-tintagel','tintagel','Tintagel','Photochrom Print Collection','Public domain','Tintagel,_King_Arthur%27s_Castle_from_valley,_II,_Cornwall,_England-LCCN2002696619.jpg','The castle of the King Arthur legends, from an 1890s print'),
-  ph('k-port-isaac','port-isaac',"Port Isaac",'Photochrom Print Collection','Public domain',"Port_Isaac,_looking_N.E.,_Cornwall,_England-LCCN2002696607.jpg","A fishing village tucked into the cliffs, from an 1890s print"),
-  ph('k-pentire','pentire','Pentire Head','Bill McBee','CC0','Cornwall,_United_Kingdom_(Unsplash).jpg','The headland near Polzeath, with The Mouls island offshore'),
-  ph('k-padstow','padstow',"Padstow quay",'Photochrom Print Collection','Public domain',"Padstow_Quay,_Cornwall,_England-LCCN2002696600.jpg","Tall ships at the quay on the Camel estuary, from an 1890s print"),
-  ph('k-bedruthan','bedruthan','Bedruthan Steps','Photochrom Print Collection','Public domain','Bedruthan_Steps,_I,_Cornwall,_England-LCCN2002696585.jpg','Giant sea stacks on the north coast, from an 1890s print'),
-  ph('k-newquay','newquay',"Towan Head, Newquay",'Photochrom Print Collection','Public domain',"Newquay,_Towan_Head,_Cornwall,_England-LCCN2002696628.jpg","Atlantic rollers below the headland, from an 1890s print"),
-  pt('k-surf','Surf beach',surf,'Painted: breakers, boards and beach huts'),
-  ph('k-st-ives','st-ives','St Ives harbour','Balon Greyjoy','CC0','20210529_St_Ives_harbor-1.jpg','The harbour town loved by painters'),
-  pt('k-godrevy','Godrevy lighthouse',godrevy,'Painted: the white lighthouse on Godrevy Island, with seals below'),
-  ph('k-gurnards','gurnards-head',"Gurnard's Head",'Photochrom Print Collection','Public domain',"St._Ives,_Gurnard%27s_Head,_Cornwall,_England-LCCN2002696614.jpg","A rocky headland on the wild coast west of St Ives, from an 1890s print"),
-  pt('k-engine','Tin coast',engine,'Painted: an old mine engine house above the sea'),
-  ph('k-lands-end','lands-end',"Land's End",'Balon Greyjoy','CC0','20210529_Lands_End-1.jpg','The most westerly point of mainland England'),
-  ph('k-tresco','tresco',"Tresco Abbey",'Photochrom Print Collection','Public domain',"Scilly_Isles,_Tresco_Abbey,_Cornwall,_England-LCCN2002696612.jpg","A boat trip out to the Isles of Scilly, to the island house and its lake, from an 1890s print"),
-  ph('k-porthcurno','porthcurno','Porthcurno','Alex Liivet','CC0','Porthcurno_(51580430127).jpg','White sand and clear water near the Minack'),
-  ph('k-logan','logan-rock',"Logan Rock",'Photochrom Print Collection','Public domain',"Penzance,_Logan_Rock,_Cornwall,_England-LCCN2002696602.jpg","Giant granite boulders on the headland near Porthcurno, from an 1890s print"),
-  ph('k-mousehole','mousehole','Mousehole, 1922','Harold Harvey','Public domain','Harold_C._Harvey_-_A_view_of_Mousehole_(1922).jpg',"Harold Harvey's painting of the fishing village"),
-  ph('k-newlyn','newlyn',"Newlyn",'Photochrom Print Collection','Public domain',"Newlyn,_general_view,_Cornwall,_England-LCCN2002696597.jpg","The fishing port that gave its name to a group of painters, from an 1890s print"),
-  ph('k-mount','st-michaels-mount',"St Michael's Mount",'Simon Cobb','CC0','Marazion_(2022-07-16)_025.jpg','The tidal island, seen from Marazion'),
-  ph('k-kynance','kynance','Kynance Cove','George Hiles','CC0','Lone_Surfer_(Unsplash).jpg','Serpentine rocks on the Lizard peninsula'),
-  ph('k-lizard','lizard','Lizard Point','Benjamin Sloth Lindgreen','CC0','Coastal_storm_brewing_(Unsplash).jpg','The most southerly point of mainland Britain'),
-  pt('k-pasty','Pasty picnic',pasty,'Painted: a crimped pasty, scones and a pot of tea'),
-  ph('k-cream-tea','cream-tea','Cream tea','Alex Liivet','CC0','Cream_tea_(51580429207).jpg','Jam first, then cream: the Cornish way'),
-  ph('k-st-mawes','st-mawes',"St Mawes",'Photochrom Print Collection','Public domain',"St._Mawes,_near_Falmouth,_Cornwall,_England-LCCN2002696626.jpg","A harbour village across the water from Falmouth, from an 1890s print"),
-  ph('k-truro','truro',"Truro",'Photochrom Print Collection','Public domain',"Truro,_general_view,_Cornwall,_England-LCCN2002696621.jpg","Cornwall's only city, up the river from Falmouth, from an 1890s print"),
-  ph('k-mevagissey','mevagissey','Mevagissey','Simon Cobb','CC0','Mevagissey_(2021-09-06)_105.jpg','A fishing village on the south coast'),
-  ph('k-fowey','fowey','Fowey','Simon Cobb','CC0','Fowey_(2021-09-07)_11.jpg','An estuary town on the south coast'),
-  pt('k-piran',"St Piran's Day",piran,"Painted: flags out for Cornwall's patron saint")
+  pt('k-pasty','Pasty picnic',1,pasty,'Painted: a crimped pasty, scones and a pot of tea'),
+  th('k-cream-tea','cream-tea','Cream tea',1,'Alex Liivet','CC0','Cream_tea_(51580429207).jpg','Jam first, then cream: the Cornish way','cornwall/'),
+  th('t-chough','chough','Cornish chough',1,'Hobbyfotowiki','CC0','Red-billed_chough_(Pyrrhocorax_pyrrhocorax).jpg',"The red-legged crow on Cornwall's coat of arms"),
+  pt('k-surf','Surf beach',2,surf,'Painted: breakers, boards and beach huts'),
+  th('t-flag','flag',"St Piran's flag",2,'Mutney','CC0','Cornish_flag_by_the_Ellis_Monument,_Torpoint,_Cornwall_-_May_2024.jpg','The black and white flag flying over Torpoint'),
+  pt('k-godrevy','Godrevy lighthouse',3,godrevy,'Painted: the white lighthouse on Godrevy Island, with seals below'),
+  th('t-spiller','spiller','Bailing a spiller, 1922',3,'Henry Scott Tuke',PD,'Henry_Scott_Tuke_-_Bailing_a_Spiller.jpg','Two fishermen and their boat, by the Falmouth painter Henry Scott Tuke'),
+  pt('k-engine','Tin coast',4,engine,'Painted: an old mine engine house above the sea'),
+  th('t-lobster','lobster-pots','Hauling the lobster pot, 1903',4,'Herbert E. Butler',PD,'Hauling_in_the_lobster_pot_RMG_BHC3876.tiff','Fishermen bringing in a lobster pot, painted by Herbert Butler'),
+  pt('k-piran',"St Piran's Day",6,piran,"Painted: flags out for Cornwall's patron saint")
+);
+
+// ---- the Cornwall journey: through time, from the Newlyn painters to the coast today ----
+// at: where the picture was made, [latitude, longitude], for the journey map
+A.scenes.push(
+  // the Newlyn painters, 1880s and 1890s
+  ph('k-fish-sale','fish-sale','A fish sale, 1885','Stanhope Forbes',PD,'Stanhope_Forbes_-_A_Fish_Sale_on_a_Cornish_Beach.jpg',"Stanhope Forbes painted the catch coming in on Newlyn's beach",[50.102,-5.546]),
+  ph('k-rain','rain','Penzance in the rain, 1889','Norman Garstin',PD,'Norman_Garstin_-_It_Raineth_Every_Day_1889.jpg',"Norman Garstin's wet afternoon on the Penzance promenade",[50.114,-5.541]),
+  ph('k-breadwinners','breadwinners','The breadwinners, 1896','Walter Langley',PD,'Walter_Langley_-_The_Breadwinners_1896.jpg',"Walter Langley's fishwives carrying the catch along the shore",[50.104,-5.543]),
+  ph('k-across-bay','across-bay',"Across Mount's Bay",'Elizabeth Forbes',PD,'Elizabeth_Forbes_-_Across_Mounts_Bay.jpg','A cottage on the hill above the bay, by Elizabeth Forbes',[50.097,-5.560]),
+  // colour prints from the 1890s, round the coast from Bude
+  ph('k-bude','bude','Bude',PC,PD,'Bude,_entrance_to_harbor_and_breakwater,_Cornwall,_England-LCCN2002696580.jpg','The harbour mouth and breakwater, from an 1890s print',[50.830,-4.553]),
+  ph('k-boscastle','boscastle','Boscastle harbour',PC,PD,'Boscastle,_harbor_looking_west,_Cornwall,_England-LCCN2002711860.jpg','A narrow harbour on the north coast, from an 1890s print',[50.690,-4.696]),
+  ph('k-tintagel','tintagel','Tintagel',PC,PD,'Tintagel,_King_Arthur%27s_Castle_from_valley,_II,_Cornwall,_England-LCCN2002696619.jpg','The castle of the King Arthur legends, from an 1890s print',[50.668,-4.760]),
+  ph('k-port-isaac','port-isaac','Port Isaac',PC,PD,'Port_Isaac,_looking_N.E.,_Cornwall,_England-LCCN2002696607.jpg','A fishing village tucked into the cliffs, from an 1890s print',[50.594,-4.830]),
+  ph('k-padstow','padstow','Padstow quay',PC,PD,'Padstow_Quay,_Cornwall,_England-LCCN2002696600.jpg','Tall ships at the quay on the Camel estuary, from an 1890s print',[50.541,-4.937]),
+  ph('k-bedruthan','bedruthan','Bedruthan Steps',PC,PD,'Bedruthan_Steps,_I,_Cornwall,_England-LCCN2002696585.jpg','Giant sea stacks on the north coast, from an 1890s print',[50.479,-5.031]),
+  ph('k-newquay','newquay','Towan Head, Newquay',PC,PD,'Newquay,_Towan_Head,_Cornwall,_England-LCCN2002696628.jpg','Atlantic rollers below the headland, from an 1890s print',[50.422,-5.104]),
+  ph('k-gurnards','gurnards-head',"Gurnard's Head",PC,PD,'St._Ives,_Gurnard%27s_Head,_Cornwall,_England-LCCN2002696614.jpg','A rocky headland west of St Ives, from an 1890s print',[50.189,-5.598]),
+  ph('k-tresco','tresco','Tresco Abbey',PC,PD,'Scilly_Isles,_Tresco_Abbey,_Cornwall,_England-LCCN2002696612.jpg','A boat trip out to the Isles of Scilly, from an 1890s print',[49.955,-6.333]),
+  ph('k-logan','logan-rock','Logan Rock',PC,PD,'Penzance,_Logan_Rock,_Cornwall,_England-LCCN2002696602.jpg','Giant granite boulders near Porthcurno, from an 1890s print',[50.040,-5.627]),
+  ph('k-newlyn','newlyn','Newlyn',PC,PD,'Newlyn,_general_view,_Cornwall,_England-LCCN2002696597.jpg','The fishing port the painters made famous, from an 1890s print',[50.103,-5.550]),
+  ph('k-st-mawes','st-mawes','St Mawes',PC,PD,'St._Mawes,_near_Falmouth,_Cornwall,_England-LCCN2002696626.jpg','A harbour village across the water from Falmouth, from an 1890s print',[50.159,-5.015]),
+  ph('k-truro','truro','Truro',PC,PD,'Truro,_general_view,_Cornwall,_England-LCCN2002696621.jpg',"Cornwall's only city, from an 1890s print",[50.263,-5.051]),
+  // between the wars, the 1920s
+  ph('k-mousehole','mousehole','Mousehole, 1922','Harold Harvey',PD,'Harold_C._Harvey_-_A_view_of_Mousehole_(1922).jpg',"Harold Harvey's painting of the fishing village",[50.083,-5.538]),
+  ph('k-cutty-sark','cutty-sark','The Cutty Sark, 1924','Henry Scott Tuke',PD,'Henry_Scott_Tuke_-_The_Cutty_Sark_moored_in_Falmouth_harbour.jpg','The famous tea clipper, moored in Falmouth harbour',[50.158,-5.060]),
+  // Cornwall today, round the coast from the north
+  ph('k-pentire','pentire','Pentire Head','Bill McBee','CC0','Cornwall,_United_Kingdom_(Unsplash).jpg','The headland near Polzeath, with The Mouls island offshore',[50.588,-4.918]),
+  ph('k-st-ives','st-ives','St Ives harbour','Balon Greyjoy','CC0','20210529_St_Ives_harbor-1.jpg','The harbour town loved by painters',[50.214,-5.478]),
+  ph('k-lands-end','lands-end',"Land's End",'Balon Greyjoy','CC0','20210529_Lands_End-1.jpg','The most westerly point of mainland England',[50.066,-5.714]),
+  ph('k-porthcurno','porthcurno','Porthcurno','Alex Liivet','CC0','Porthcurno_(51580430127).jpg','White sand and clear water near the Minack',[50.043,-5.653]),
+  ph('k-mount','st-michaels-mount',"St Michael's Mount",'Simon Cobb','CC0','Marazion_(2022-07-16)_025.jpg','The tidal island, seen from Marazion',[50.117,-5.477]),
+  ph('k-kynance','kynance','Kynance Cove','George Hiles','CC0','Lone_Surfer_(Unsplash).jpg','Serpentine rocks on the Lizard peninsula',[49.975,-5.231]),
+  ph('k-lizard','lizard','Lizard Point','Benjamin Sloth Lindgreen','CC0','Coastal_storm_brewing_(Unsplash).jpg','The most southerly point of mainland Britain',[49.959,-5.207]),
+  ph('k-falmouth','falmouth','Falmouth harbour','Simon Cobb','CC0','Royal_Cornwall_Yacht_Club.jpg','Boats and the waterfront in Falmouth today',[50.155,-5.066]),
+  ph('k-heligan','heligan','Lost Gardens of Heligan','Patche99z',PD,'Heligan_301.jpg','The jungle valley of the rediscovered gardens',[50.287,-4.811]),
+  ph('k-mevagissey','mevagissey','Mevagissey','Simon Cobb','CC0','Mevagissey_(2021-09-06)_105.jpg','A fishing village on the south coast',[50.270,-4.786]),
+  ph('k-fowey','fowey','Fowey','Simon Cobb','CC0','Fowey_(2021-09-07)_11.jpg','An estuary town on the south coast',[50.335,-4.636])
 );
 })();

@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Puzzle Nook</title>
-<meta name="description" content="A relaxing jigsaw puzzle game on a walnut table. Paintings and photographs from 12 to 300 pieces, turning pieces for a harder game, a Cornwall journey and a collection of bold, bright Cornish paintings to unlock.">
+<title>Puzzle Box</title>
+<meta name="description" content="A relaxing Cornish jigsaw game on a walnut table. Cornish things, a journey through Cornwall from the Newlyn painters to today, and bold, bright Cornish paintings, from 12 to 20,000 pieces.">
 <meta name="claude:search" content="A relaxing mobile jigsaw puzzle game played on a warm walnut table. Drag pieces out of the puzzle box, pinch to zoom, join pieces and snap them onto the board, from 12 up to 300 pieces, with an optional turning-pieces hard mode. Painted scenes and real photographs unlock as you level up; at level 3 a 19-stop Cornwall journey opens with photos, old prints and painted Cornish scenes, and at level 5 Cornish Colour opens: eight bold, bright, brush-dabbed paintings of harbours, gardens and coast. Achievements, gentle wooden click sounds and colour-blind friendly picture modes.">
 <!-- Playtest: stay out of search engines, but let chat apps show the preview card. Remove noindex at launch. -->
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Puzzle Nook">
-<meta property="og:description" content="A cosy jigsaw table in your browser. Paintings, photographs and a journey around Cornwall, from 12 to 300 pieces.">
+<meta property="og:title" content="Puzzle Box">
+<meta property="og:description" content="Cornish jigsaws in your browser: pasties and choughs, a journey through Cornwall from the 1880s to today, and bold Cornish paintings."> 
 <meta property="og:url" content="https://mattbollington.github.io/puzzle-nook/">
 <meta property="og:image" content="https://mattbollington.github.io/puzzle-nook/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jigsaw pieces of a Cornish harbour scattered on a walnut table, next to the words Puzzle Nook">
+<meta property="og:image:alt" content="Jigsaw pieces of a Cornish harbour scattered on a walnut table, next to the words Puzzle Box">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a1c15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Puzzle Nook">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -92,6 +92,14 @@ svg{display:block}
 .subtop h1{font-size:clamp(30px,7vw,42px);text-shadow:0 3px 0 #0006}
 .subtop p{margin:2px 0 0;color:#e8d6bf;font-weight:700}
 .narrow{max-width:760px}
+.jmap{border-radius:20px;overflow:hidden;border:3px solid #fff8ec;box-shadow:0 10px 30px #0007;background:#1c4c69}
+.jmap canvas{display:block;width:100%;cursor:pointer;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--paper)}
+.legend button{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:800;font-size:13px;border:2px solid transparent}
+.legend button[aria-pressed="true"]{background:#fff;border-color:var(--ink)}
+/* phone on its side: map on the left at the screen's height, era buttons beside it */
+@media (orientation:landscape) and (max-height:560px){ .jmap{display:grid;grid-template-columns:min(calc(100dvh - 30px),62%) 1fr;align-items:start} .legend{flex-direction:column;align-items:stretch;height:100%} }
+.region small{display:block;font:700 14px Nunito,sans-serif;color:#d9c3a5;margin-top:2px}
 .jhero{position:relative;border-radius:20px;overflow:hidden;border:3px solid #fff8ec;box-shadow:0 10px 30px #0007}
 .jhero canvas{display:block;width:100%;aspect-ratio:8/3;object-fit:cover}
 .jhero div{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;background:linear-gradient(#0000,#000000b0 50%);display:flex;gap:12px;align-items:center}
@@ -286,7 +294,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
   <header class="top">
    <div class="brand">
     <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 14h14a6 6 0 1 1 12 0h14v14a6 6 0 1 0 0 12v14H36a6 6 0 1 0-12 0H10V40a6 6 0 1 1 0-12z" fill="#f2b23a" stroke="#fff8ec" stroke-width="3" stroke-linejoin="round"/><path d="M14 18h8" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></svg>
-    <h1>Puzzle Nook</h1>
+    <h1>Puzzle Box</h1>
    </div>
    <nav>
     <button class="pill" id="bAch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>Awards</button>
@@ -303,19 +311,26 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
   </div>
   <div class="sec"><h2>Collections</h2></div>
   <div id="modes" class="modes"></div>
-  <div class="sec"><h2>Pictures</h2><span id="galNote"></span></div>
-  <h3 class="subh" style="margin-top:4px">Paintings</h3>
-  <div id="gPaint" class="grid"></div>
-  <h3 class="subh">Photographs</h3>
-  <div id="gPhoto" class="grid"></div>
   <p class="foot">Your progress is saved in this browser on this device.</p>
+ </div>
+</div>
+
+<div id="things" class="screen scroll" hidden>
+ <div class="wrap">
+  <header class="subtop"><button class="hbtn" id="tBack" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Cornish things</h1><p id="tCount"></p></div></header>
+  <p class="note">Pasties, choughs, lighthouses and the black and white flag. More open as you level up.</p>
+  <h3 class="subh" style="margin-top:4px">Painted for the game</h3>
+  <div id="gPaint" class="grid"></div>
+  <h3 class="subh">Photographs and old paintings</h3>
+  <div id="gPhoto" class="grid"></div>
  </div>
 </div>
 
 <div id="journey" class="screen scroll" hidden>
  <div class="wrap narrow">
   <header class="subtop"><button class="hbtn" id="jBack" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Cornwall journey</h1><p id="jCount"></p></div></header>
-  <div class="jhero"><canvas id="jHero"></canvas><div><span class="flag" aria-hidden="true"></span><p>Travel the Cornish coast from Bude to Fowey, with a boat trip out to Scilly. Finish each stop, at any size, to open the next one.</p></div></div>
+  <p class="note">Travel through time around Cornwall: the Newlyn painters, colour prints from the 1890s, the 1920s, then the coast today. Finish each stop, at any size, to open the next one.</p>
+  <div class="jmap"><canvas id="jMap" role="img" aria-label="Map of Cornwall with every stop on the journey pinned where its picture was made. The list below has every stop."></canvas><div class="legend" id="jLegend"></div></div>
   <div class="bar jbar"><i id="jFill"></i></div>
   <div id="trailWrap"></div>
   <p class="foot">Kernow a'gas dynergh · Cornwall welcomes you</p>
@@ -370,6 +385,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 <script src="art.js"></script>
 <script src="cornwall.js"></script>
 <script src="colour.js"></script>
+<script src="map.js"></script>
 <script src="engine.js"></script>
 <script src="core.js"></script>
 <script src="ui.js"></script>

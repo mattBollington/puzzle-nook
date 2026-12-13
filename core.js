@@ -38,14 +38,14 @@ const ACH=[
   {id:'five',name:'Shelf of five',d:'Finish 5 puzzles',sh:'hex',ic:'stack',c:'#1f8a7a',goal:5,st:'puzzles'},
   {id:'twenty',name:'Collector',d:'Finish 20 puzzles',sh:'hex',ic:'stack',c:'#1f8a7a',goal:20,st:'puzzles'},
   {id:'k1',name:'Thousand pieces',d:'Snap 1,000 pieces onto boards',sh:'hex',ic:'piece',c:'#1f8a7a',goal:1000,st:'pieces'},
-  {id:'world',name:'Around the world',d:'Finish every painting and photograph on the main shelf',sh:'hex',ic:'globe',c:'#1f8a7a',goal:CLASSIC,st:'scenes'},
+  {id:'world',name:'Proper job',d:'Finish every one of the Cornish things',sh:'hex',ic:'star',c:'#1f8a7a',goal:CLASSIC,st:'scenes'},
   {id:'kernow5',name:'Cornish explorer',d:'Finish 5 stops on the Cornwall journey',sh:'hex',ic:'flag',c:'#1f8a7a',goal:5,st:'cornwall'},
   {id:'kernow',name:'Kernow complete',d:'Finish every stop on the Cornwall journey',sh:'hex',ic:'flag',c:'#1f8a7a',goal:KSTOPS,st:'cornwall'},
   {id:'splash',name:'Splash of colour',d:'Finish a Cornish Colour painting',sh:'round',ic:'brush',c:'#2f6fde'},
   {id:'palette',name:'Full palette',d:'Finish every Cornish Colour painting',sh:'hex',ic:'brush',c:'#1f8a7a',goal:COLOURS,st:'colour'},
   {id:'owl',name:'Night owl',d:'Finish a puzzle between midnight and 5am',sh:'round',ic:'moon',c:'#2f6fde'},
   {id:'lvl5',name:'Seasoned',d:'Reach level 5',sh:'hex',ic:'peak',c:'#1f8a7a',goal:5,st:'level'},
-  {id:'lvl10',name:'Master of the nook',d:'Reach level 10',sh:'hex',ic:'peak',c:'#1f8a7a',goal:10,st:'level'}];
+  {id:'lvl10',name:'Master of the box',d:'Reach level 10',sh:'hex',ic:'peak',c:'#1f8a7a',goal:10,st:'level'}];
 const medal=(a,s=52)=>`<svg class="medal" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><g fill="${a.c}" stroke="#241912" stroke-width="2.5">${SHAPE[a.sh]}</g><g transform="translate(18 18) scale(1.17)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[a.ic]}"/></g></svg>`;
 const svgCheck='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4fae" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#e7efff"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
 const svgLock='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
@@ -109,7 +109,7 @@ function closeModal(){ $('modal').hidden=true; $('sheet').innerHTML=''; }
 $('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.x')) closeModal(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('modal').hidden) closeModal(); else if(!$('peek').hidden) $('peek').hidden=true; } });
 const head=(t,sub)=>`<div class="shead"><div><h2>${t}</h2>${sub?`<p class="sub">${sub}</p>`:''}</div><button class="x" aria-label="Close">${svgX}</button></div>`;
-function show(id){ ['home','journey','colour','play'].forEach(s=>{ $(s).hidden=s!==id; }); }
+function show(id){ ['home','things','journey','colour','play'].forEach(s=>{ $(s).hidden=s!==id; }); }
 // draw a scene's 4:3 thumbnail into any canvas, waiting for photo thumbnails to arrive
 function drawThumb(c,id,w=480,h=360){ c.width=w; c.height=h; const g=c.getContext('2d'), put=t=>g.drawImage(t,0,0,w,h);
   const t=Art.thumb(id); if(t){ put(t); return; } g.fillStyle='#cbbba5'; g.fillRect(0,0,w,h); Art.loadThumb(id).then(()=>{ const t2=Art.thumb(id); if(t2) put(t2); }).catch(()=>{}); }
@@ -221,7 +221,7 @@ Engine.on.complete=()=>{ const P=Engine.get(), n=P.pieces.length, nn=cur.size.n,
     <div class="achs">${lines.map(([t,v])=>`<div class="ach line"><p>${t}</p><em>+${nf(v)} XP</em></div>`).join('')}</div>
     ${after>before?`<div class="ach" style="margin-top:10px;border-color:var(--blue)">${medal({sh:'hex',ic:'peak',c:'#2f6fde'})}<div><h3>Level ${after} reached</h3><p>${esc(unlockText(before,after))}</p></div></div>`:''}
     ${earned.length?`<h3 style="margin:16px 0 8px">Awards earned</h3><div class="newach">${earned.map(a=>`<div class="ach">${medal(a)}<div><h3>${esc(a.name)}</h3><p>${esc(a.d)}</p></div></div>`).join('')}</div>`:''}
-    <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='colour'?'Back to Cornish Colour':'Back to pictures'}</button></div>`,'Puzzle complete');
+    <div class="row2">${next?`<button class="go" id="bNext">${esc(nextLabel)}</button>`:''}<button class="go alt" id="bHome" ${next?'':'style="grid-column:span 2"'}>${cur.from==='journey'?'Back to the journey':cur.from==='colour'?'Back to Cornish Colour':'Back to Cornish things'}</button></div>`,'Puzzle complete');
   const di=$('doneImg'); di.width=P.W; di.height=P.H; di.getContext('2d').drawImage(P.img,0,0);
   if(next) $('bNext').onclick=next; $('bHome').onclick=()=>{ closeModal(); leave(); };
 };

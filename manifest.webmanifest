@@ -1,7 +1,7 @@
 {
-  "name": "Puzzle Nook: Cosy Jigsaws",
-  "short_name": "Puzzle Nook",
-  "description": "A relaxing jigsaw table: paintings and photographs from 12 to 300 pieces, turning pieces, a Cornwall journey and bold Cornish paintings.",
+  "name": "Puzzle Box: Cornish Jigsaws",
+  "short_name": "Puzzle Box",
+  "description": "Cornish jigsaws on a walnut table: Cornish things, a journey through Cornwall from the Newlyn painters to today, and bold Cornish paintings, from 12 to 20,000 pieces.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
