@@ -8,7 +8,7 @@ const POSTCARDS={
     "Stanhope Forbes painted this outdoors on the beach, through wind and rain, so the grey light and the wet sand would look true.",
     "It made his name at the Royal Academy in London in 1885, and Forbes became known as the father of the Newlyn School of painters."]},
   'k-rain':{place:'The promenade, Penzance',facts:[
-    "The painting's full title, The Rain It Raineth Every Day, comes from a song in Shakespeare's Twelfth Night.",
+    "The painting's full title, The Rain It Raineth Every Day, comes from a song Shakespeare used in both Twelfth Night and King Lear.",
     "Norman Garstin was born in Ireland and settled in Penzance, where he taught many younger artists, including his daughter Alethea.",
     "You can see it in Penlee House Gallery in Penzance, a short walk from the promenade it shows."]},
   'k-breadwinners':{place:'Newlyn',facts:[
@@ -18,7 +18,7 @@ const POSTCARDS={
   'k-across-bay':{place:"Mount's Bay",facts:[
     "Elizabeth Forbes was born in Canada, came to Newlyn in 1885 and married the painter Stanhope Forbes in 1889.",
     "In 1899 the couple opened the Newlyn School of Painting, which trained young artists for years to come.",
-    "Mount's Bay sweeps from Mousehole round to the Lizard, with St Michael's Mount in the middle."]},
+    "Mount's Bay is named after St Michael's Mount. Its shore sweeps from the Lizard round to Gwennap Head, near Land's End."]},
   // Colour prints from the 1890s
   'k-bude':{place:'Bude',facts:[
     "The breakwater shelters the mouth of the Bude Canal, which opened in 1823 to carry sea sand inland.",
@@ -26,7 +26,7 @@ const POSTCARDS={
     "Today Bude is a surfing town, with a sea pool built into the rocks in the 1930s."]},
   'k-boscastle':{place:'Boscastle',facts:[
     "The harbour walls were built in 1584 by Sir Richard Grenville, and it is still one of the few safe harbours on this rocky coast.",
-    "In August 2004 a flash flood rushed down the valley and swept cars out to sea, but everyone was rescued.",
+    "In August 2004 a flash flood rushed down the valley and swept cars out to sea. Helicopters lifted about 100 people to safety, and nobody died.",
     "The National Trust looks after the harbour today."]},
   'k-tintagel':{place:'Tintagel',facts:[
     "The castle ruins were built in the 1230s by Richard, Earl of Cornwall, on a headland long linked with King Arthur.",
@@ -37,8 +37,8 @@ const POSTCARDS={
     "It plays the village of Portwenn in the TV series Doc Martin.",
     "It's home to the Fisherman's Friends, local singers whose sea shanties became a hit."]},
   'k-padstow':{place:'Padstow',facts:[
-    "The town is named after St Petroc, a Welsh monk who landed here around the 500s: Padstow means Petroc's place.",
-    "Every May Day the 'Obby 'Oss dances through the streets in one of the oldest folk festivals in Britain.",
+    "The town is named after St Petroc, a Welsh monk who came ashore near here around the year 500. Padstow means Petroc's place.",
+    "Every May Day the 'Obby 'Oss dances through the streets. Nobody knows how old the custom is, but it was first written about in 1803.",
     "The old railway beside the Camel estuary is now the Camel Trail, a path for walking and cycling."]},
   'k-bedruthan':{place:'Bedruthan Steps',facts:[
     "The giant stepping stones on the beach are rock stacks, cut off from the cliffs by the sea.",
@@ -59,7 +59,7 @@ const POSTCARDS={
   'k-logan':{place:'Treen, near Porthcurno',facts:[
     "The Logan Rock is a boulder of about 80 tons that once rocked at a gentle push. To log is an old word for to rock.",
     "In 1824 a naval officer, Lieutenant Goldsmith, and his crew pushed it off its perch to prove it could be moved.",
-    "Angry locals made him put it back at his own cost. It took a team of men and a lot of tackle, and it has never rocked as easily since."]},
+    "There was an outcry, and he had to put it back. It took more than 60 men with ropes and pulleys, and it has never rocked as easily since."]},
   'k-newlyn':{place:'Newlyn',facts:[
     "Newlyn is one of the biggest fishing ports in England.",
     "Heights on British maps are measured from the average sea level recorded at Newlyn between 1915 and 1921.",
@@ -95,9 +95,9 @@ const POSTCARDS={
     "The famous signpost points 874 miles to John o' Groats, at the far top of Scotland.",
     "Out at sea stands the Longships lighthouse, first lit in 1795."]},
   'k-porthcurno':{place:'Porthcurno',facts:[
-    "In 1870 the first telegraph cable to India came ashore on this beach, and Porthcurno grew into the biggest cable station in the world.",
+    "In 1870 an undersea telegraph cable came ashore on this beach, the last link in a chain to India. Porthcurno grew into the biggest cable station in the world.",
     "Messages that once took weeks by ship now crossed the world in minutes. A museum of the cables is still here.",
-    "On the cliff above, Rowena Cade built the Minack Theatre by hand, and the first play was put on in 1932."]},
+    "On the cliff above, Rowena Cade and her gardener, Billy Rawlings, built the Minack Theatre by hand. The first play was put on in 1932."]},
   'k-mount':{place:"St Michael's Mount, Marazion",facts:[
     "At low tide you can walk to the island along a cobbled causeway. At high tide you take a boat.",
     "The St Aubyn family have lived in the castle on top since the 1600s.",
@@ -105,14 +105,14 @@ const POSTCARDS={
   'k-kynance':{place:'Kynance Cove',facts:[
     "The rocks here are serpentine, a dark green and red stone that polishes like marble.",
     "The Victorians loved Kynance, and ornaments carved from serpentine became popular souvenirs.",
-    "The island in the cove is called Asparagus Island, after the wild asparagus that grows there."]},
+    "One of the islands in the cove is called Asparagus Island, after the rare wild asparagus found there."]},
   'k-lizard':{place:'Lizard Point',facts:[
     "Lizard Point is the most southerly point of mainland Britain.",
     "Its lighthouse has guided ships since 1752. The rocks off this point have wrecked hundreds of ships.",
     "Wild choughs, the bird on Cornwall's coat of arms, came back here in 2001 and nested the next year: the first in Cornwall for over 50 years."]},
   'k-falmouth':{place:'Falmouth',facts:[
-    "The Carrick Roads is one of the largest natural harbours in the world.",
-    "From 1689 to 1850 Falmouth's fast packet ships carried the mail across the world.",
+    "The Carrick Roads is said to be one of the largest natural harbours in the world.",
+    "From 1689 until about 1850, Falmouth's fast packet ships carried the mail across the world.",
     "In 1969 Robin Knox-Johnston sailed into Falmouth, the first person to sail alone around the world without stopping."]},
   'k-heligan':{place:'Heligan, near Mevagissey',facts:[
     "The Tremayne family's gardens were at their best in the early 1900s, tended by more than 20 gardeners.",
@@ -121,7 +121,7 @@ const POSTCARDS={
   'k-mevagissey':{place:'Mevagissey',facts:[
     "The village is named after two saints, St Meva and St Issey.",
     "It grew rich on pilchards, salted and pressed into barrels and shipped as far as Italy.",
-    "The Lost Gardens of Heligan, the stop before this one, are just over a mile up the hill."]},
+    "The Lost Gardens of Heligan, the stop before this one, are about a mile and a half up the hill."]},
   'k-fowey':{place:'Fowey',facts:[
     "Fowey is said \"Foy\". Big ships still come up the river to load china clay from the pits inland.",
     "The writer Daphne du Maurier lived here and set many of her stories along this coast.",

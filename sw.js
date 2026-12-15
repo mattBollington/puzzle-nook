@@ -1,6 +1,7 @@
-// Offline support for the web version. Bump VERSION whenever you ship changes.
+// Offline support for the web version. Bump VERSION whenever you ship changes, and keep its puzzlebox- beginning:
+// other games share this web address, so this one only ever clears its own old copies (puzzlenook- is its first name).
 // The full-size photographs are cached the first time each puzzle is played.
-const VERSION = 'puzzlebox-20261213105811';
+const VERSION = 'puzzlebox-20261215200534';
 const ASSETS = [
   './', 'index.html', 'art.js', 'cornwall.js', 'colour.js', 'map.js', 'postcards.js', 'engine.js', 'core.js',
   'ui.js', 'manifest.webmanifest', 'fonts/fonts.css', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2',
@@ -33,7 +34,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => /^(puzzlebox|puzzlenook|puzzle-nook)-\d/.test(k) && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
